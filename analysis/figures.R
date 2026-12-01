@@ -17,7 +17,7 @@ stars <- function(p) {
   dplyr::case_when(p < .001 ~ '***', p < .01 ~ '**', p < .05 ~ '*', TRUE ~ '')
 }
 
-title_theme <- theme(plot.title = element_text(size = 13),
+title_theme <- theme(plot.title = element_text(size = 11.5),
                      plot.title.position = 'plot')
 
 # ---- dimension labels and colours ------------------------------------------
@@ -74,8 +74,8 @@ consc_violins <- function(long_df, main_diff, dims, labels, colors, alphas) {
     geom_text(data = summary_df,
               aes(y = 50, label = ifelse(species == 'Pos', '+', '-'), group = species),
               position = position_dodge(0.9), size = 3) +
-    geom_text(data = star_df, aes(y = 104, label = label), size = 6) +
-    scale_x_discrete(labels = function(x) gsub(' ', '\n', x)) +
+    geom_text(data = star_df, aes(y = 104, label = label), size = 7) +
+    scale_x_discrete(labels = function(x) stringr::str_wrap(x, 13)) +
     scale_fill_manual(values = colors) +
     scale_alpha_manual(values = alphas) +
     coord_cartesian(ylim = c(48, 107), expand = FALSE) +
@@ -109,7 +109,8 @@ relation_scatter <- function(relation_df, dims, labels, colors, self_dims, xmax)
     theme_classic() +
     theme(legend.position = 'none') +
     title_theme +
-    ggtitle('perceived consciousness versus moral status')
+    theme(plot.title = element_text(size = 10.5)) +
+    ggtitle('C    perceived consciousness versus moral status')
 }
 
 # ---- Exp. 1 results ---------------------------------------------------------
@@ -123,15 +124,15 @@ staircase_schematic <- function() {
     geom_hline(yintercept = 10) +
     geom_line(data = rbind(pts[, c('x', 'y')], data.frame(x = 5, y = 10)),
               color = 'grey75') +
-    geom_point(size = 7, color = 'grey80') +
-    geom_text(aes(label = s), nudge_y = -0.6) +
-    geom_text(aes(label = choice), nudge_x = 0.35, nudge_y = 0.45) +
-    annotate('segment', x = pts$x + 0.7, xend = pts$x + 0.7,
+    geom_point(size = 5, color = 'grey80') +
+    geom_text(aes(label = s), nudge_y = -0.6, size = 3.3) +
+    geom_text(aes(label = choice), nudge_x = 0.33, nudge_y = 0.4, size = 3.3) +
+    annotate('segment', x = pts$x + 0.82, xend = pts$x + 0.82,
              y = pts$y + ifelse(pts$choice == 'save the yuks', 0.15, 0.55),
              yend = pts$y + ifelse(pts$choice == 'save the yuks', 0.6, 0.1),
              arrow = arrow(length = unit(0.12, 'cm'))) +
     annotate('text', x = 5.25, y = 10.1, label = '. . .', size = 8, fontface = 'bold') +
-    annotate('text', x = 3.1, y = 13, size = 4.5, fontface = 'italic',
+    annotate('text', x = 3.1, y = 13, size = 4, fontface = 'italic',
              label = 'Would you rather save 10 yuks or X chubs from the fire?') +
     scale_y_continuous(breaks = 9:12) +
     scale_x_continuous(limits = c(0.8, 5.5)) +
@@ -141,7 +142,7 @@ staircase_schematic <- function() {
     theme(axis.line = element_blank(), axis.ticks = element_blank(),
           axis.text.x = element_blank()) +
     title_theme +
-    ggtitle('fire decision-making: illustration')
+    ggtitle('A    fire decision-making: illustration')
 }
 
 exp1_chains <- function(exp1.mwj_df, exp1.end_of_chain, two_sided_null) {
@@ -169,19 +170,21 @@ exp1_chains <- function(exp1.mwj_df, exp1.end_of_chain, two_sided_null) {
     scale_y_continuous(breaks = seq(8, 18, 2)) +
     labs(x = 'Participant number', y = 'Number of feature-negative aliens') +
     theme_bw() +
-    theme(panel.grid.minor = element_blank()) +
+    theme(panel.grid.minor = element_blank(),
+          strip.text = element_text(size = 8),
+          axis.text = element_text(size = 7)) +
     title_theme +
-    ggtitle('Exp. 1: fire decision-making chains')
+    ggtitle('B    Exp. 1: fire decision-making chains')
 }
 
 fig_exp1 <- function(exp1.mwj_df, exp1.end_of_chain, exp1.relation_df, two_sided_null) {
   scatter <- relation_scatter(exp1.relation_df, exp1_dims, exp1_labels_short,
                               exp1_colors, 'self', 20)
-  staircase_schematic() /
-    (exp1_chains(exp1.mwj_df, exp1.end_of_chain, two_sided_null) |
-       (plot_spacer() / scatter / plot_spacer() + plot_layout(heights = c(1, 4, 1)))) +
-    plot_layout(heights = c(1, 3.2)) +
-    plot_annotation(tag_levels = list(c('A', 'B', '', 'C', '')))
+  # note: in R, `|` binds more loosely than `+`, hence the explicit grouping
+  c_col <- plot_spacer() / scatter / plot_spacer() + plot_layout(heights = c(0.4, 4, 0.4))
+  bottom <- (exp1_chains(exp1.mwj_df, exp1.end_of_chain, two_sided_null) | c_col) +
+    plot_layout(widths = c(0.9, 1.1))
+  free(staircase_schematic()) / bottom + plot_layout(heights = c(1.15, 3.2))
 }
 
 # ---- Exp. 2 and 3 results ---------------------------------------------------
@@ -201,23 +204,23 @@ chain_histograms <- function(mwj_df, burn_in, exp_label) {
     theme_classic() +
     theme(axis.ticks.y = element_blank(), axis.text.y = element_blank(),
           axis.line.y = element_blank(), legend.position = 'none',
-          strip.text.y.left = element_text(angle = 0),
+          strip.text.y.left = element_text(angle = 0, size = 7.5),
+          strip.background = element_rect(colour = NA),
           strip.placement = 'outside') +
     title_theme +
-    ggtitle(sprintf('%s: fire decision-making chains', exp_label))
+    ggtitle(sprintf('B    %s: fire decision-making chains', exp_label))
 }
 
 fig_exp23 <- function(long_df, main_diff, mwj_df, relation_df, burn_in, exp_label, xmax) {
   violins <- consc_violins(long_df, main_diff, exp23_dims, exp23_labels_long,
                            exp23_colors, c(0.7, 0.3)) +
-    ggtitle(sprintf('%s: consciousness ratings', exp_label))
+    ggtitle(sprintf('A    %s: consciousness ratings', exp_label))
   scatter <- relation_scatter(relation_df, exp23_dims, exp23_labels_short,
                               exp23_colors, c('mirror', 'deception'), xmax)
-  violins /
-    (chain_histograms(mwj_df, burn_in, exp_label) |
-       (plot_spacer() / scatter / plot_spacer() + plot_layout(heights = c(1, 4, 1)))) +
-    plot_layout(heights = c(1, 1.6)) +
-    plot_annotation(tag_levels = list(c('A', 'B', '', 'C', '')))
+  c_col <- plot_spacer() / scatter / plot_spacer() + plot_layout(heights = c(0.4, 4, 0.4))
+  bottom <- (chain_histograms(mwj_df, burn_in, exp_label) | c_col) +
+    plot_layout(widths = c(0.9, 1.1))
+  free(violins) / bottom + plot_layout(heights = c(1, 1.6))
 }
 
 # ---- Exp. 4 -------------------------------------------------------------------
@@ -269,23 +272,32 @@ biology_bars <- function(df, stats_df, species_labels, saved_labels, ylab = TRUE
   grp_top <- bars %>% group_by(mwj) %>% summarise(top = max(m + sem)) %>% pull(top)
   bracket_y <- max(grp_top) + 4
 
-  ggplot(bars, aes(x = mwj, y = m, fill = species)) +
-    geom_col(color = 'black', position = position_dodge(0.9), width = 0.9) +
-    geom_errorbar(aes(ymin = m - sem, ymax = m + sem), width = .2,
-                  position = position_dodge(.9)) +
-    geom_text(aes(y = 51, label = species), position = position_dodge(0.9),
-              angle = 90, hjust = 0, size = 3) +
+  bars <- bars %>%
+    mutate(x = as.numeric(mwj) + ifelse(species == species_labels[1], -0.225, 0.225))
+
+  ggplot(bars, aes(x = x, y = m)) +
+    geom_rect(aes(xmin = x - 0.225, xmax = x + 0.225, ymin = 50, ymax = m, fill = species),
+              colour = 'black') +
+    geom_errorbar(aes(ymin = m - sem, ymax = m + sem), width = .1) +
+    geom_text(aes(y = 51, label = species), angle = 90, hjust = 0, size = 3) +
     annotate('text', x = 1:2, y = grp_top + 1.5,
              label = c(ns(p_pos), ns(p_neg)), size = 5) +
     annotate('segment', x = c(1, 1, 2), xend = c(1, 2, 2),
              y = c(bracket_y - 1, bracket_y, bracket_y),
              yend = c(bracket_y, bracket_y, bracket_y - 1)) +
     annotate('text', x = 1.5, y = bracket_y + 1.2, label = ns(p_int), size = 5) +
+    annotate('rect', xmin = c(0.55, 1.55), xmax = c(1.45, 2.45),
+             ymin = 50 - 0.30 * (bracket_y - 50), ymax = 50 - 0.06 * (bracket_y - 50),
+             fill = c('#999999', '#FFFFFF'), colour = 'black') +
+    annotate('text', x = 1:2, y = 50 - 0.18 * (bracket_y - 50), label = saved_labels,
+             size = 3.2, lineheight = 0.9) +
     scale_fill_manual(values = c('#999999', '#FFFFFF')) +
-    coord_cartesian(ylim = c(50, bracket_y + 2.5)) +
+    scale_x_continuous(breaks = 1:2) +
+    coord_cartesian(xlim = c(0.5, 2.5), ylim = c(50, bracket_y + 2.5), expand = FALSE, clip = 'off') +
     labs(x = NULL, y = if (ylab) 'Consciousness rating' else NULL) +
     theme_classic() +
-    theme(legend.position = 'none', axis.text.x = element_text(size = 9))
+    theme(legend.position = 'none', axis.text.x = element_blank(),
+          plot.margin = margin(5.5, 5.5, 60, 5.5))
 }
 
 fig_biology <- function(exp1_df, exp1.mwj_df, exp2_df, exp2.mwj_df, exp3_df, exp3.mwj_df) {
@@ -307,10 +319,9 @@ fig_biology <- function(exp1_df, exp1.mwj_df, exp2_df, exp2.mwj_df, exp3_df, exp
   e3_blood <- biology_bars(pick(exp3_df, 'blood'), pick(exp3.mwj_df, 'blood'), blood, blood_saved, FALSE) +
     ggtitle(' ')
 
-  (plot_spacer() / e1 / plot_spacer() + plot_layout(heights = c(1, 2, 1))) |
-    biology_brace() |
-    ((e2_dna | e3_dna) / (e2_blood | e3_blood)) +
-    plot_layout(widths = c(1.1, 0.45, 2))
+  left <- plot_spacer() / e1 / plot_spacer() + plot_layout(heights = c(1, 1.8, 1))
+  right <- (e2_dna | e3_dna) / (e2_blood | e3_blood)
+  (left | biology_brace() | right) + plot_layout(widths = c(1, 0.6, 2.3))
 }
 
 # Curly brace linking the Exp. 1 panel (tip, left) to the DNA (top) and
@@ -331,8 +342,8 @@ biology_brace <- function(y_top = 0.74, y_tip = 0.5, x_mid = 0.5, rx = 0.3, ry =
   ggplot() +
     geom_path(data = upper, aes(x, y), linewidth = 0.8, lineend = 'round') +
     geom_path(data = lower, aes(x, y), linewidth = 0.8, lineend = 'round') +
-    annotate('text', x = 0.72, y = y_top + 0.035, label = 'DNA bases', size = 6) +
-    annotate('text', x = 0.72, y = y_bottom - 0.035, label = 'blood colour', size = 6) +
+    annotate('text', x = 0.5, y = y_top + 0.04, label = 'DNA bases', size = 5) +
+    annotate('text', x = 0.5, y = y_bottom - 0.04, label = 'blood colour', size = 5) +
     coord_cartesian(xlim = c(0, 1), ylim = c(0, 1), expand = FALSE, clip = 'off') +
     theme_void()
 }
