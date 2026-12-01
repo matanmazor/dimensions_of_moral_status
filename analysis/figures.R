@@ -302,7 +302,7 @@ biology_bars <- function(df, stats_df, species_labels, saved_labels, ylab = TRUE
 
 fig_biology <- function(exp1_df, exp1.mwj_df, exp2_df, exp2.mwj_df, exp3_df, exp3.mwj_df) {
   hl <- c('human-like', 'non-human-like')
-  blood <- c('red blood', 'yellow blood')
+  blood <- c('red', 'yellow')
   dna_saved <- c('saved\nhuman-like\nDNA', 'saved\nnon-human-like\nDNA')
   blood_saved <- c('saved\nred blood', 'saved\nyellow blood')
   pick <- function(df, d) df %>% filter(dimension == d)
@@ -319,7 +319,7 @@ fig_biology <- function(exp1_df, exp1.mwj_df, exp2_df, exp2.mwj_df, exp3_df, exp
   e3_blood <- biology_bars(pick(exp3_df, 'blood'), pick(exp3.mwj_df, 'blood'), blood, blood_saved, FALSE) +
     ggtitle(' ')
 
-  left <- plot_spacer() / e1 / plot_spacer() + plot_layout(heights = c(1, 1.8, 1))
+  left <- plot_spacer() / e1 / plot_spacer() + plot_layout(heights = c(0.35, 2.6, 0.35))
   right <- (e2_dna | e3_dna) / (e2_blood | e3_blood)
   (left | biology_brace() | right) + plot_layout(widths = c(1, 0.6, 2.3))
 }
