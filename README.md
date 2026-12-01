@@ -1,6 +1,6 @@
 # Behavioural Markers of Consciousness Shape Moral Status Judgments
 
-Matan Mazor, Arianna Risoli, Anna Eberhardt & Stephen M. Fleming
+Matan Mazor, Aijia He, Arianna Risoli, Anna Eberhardt & Stephen M. Fleming
 
 Data, materials and fully reproducible analysis code for the manuscript (Open Mind, revision 4). Participants read about imaginary alien species that differ along a single dimension. They rate how conscious each species is, and decide which group to save from a fire. Between-subject staircasing (MCMC with People) gives a "conversion rate" of moral status for each dimension.
 

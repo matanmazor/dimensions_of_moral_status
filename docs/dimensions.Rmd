@@ -4,25 +4,29 @@ shorttitle        : "Behavioural Markers of Consciousness Shape Moral Status Jud
 
 author: 
   - name          : "Matan Mazor"
-    affiliation   : "1"
+    affiliation   : "1,2"
     corresponding : yes    # Define only one corresponding author
     address       : "All Souls College, High Street, Oxford OX1 4AL"
     email         : "matan.mazor@psy.ox.ac.uk"
+  - name          : "Aijia He"
+    affiliation   : "2"
   - name          : "Arianna Risoli"
-    affiliation   : "2"
+    affiliation   : "3"
   - name          : "Anna Eberhardt"
-    affiliation   : "2"
+    affiliation   : "4"
   - name          : "Stephen M. Fleming"
-    affiliation   : "2,3,4"
+    affiliation   : "3,4,5"
 
 affiliation:
   - id            : "1"
-    institution   : "All Souls College and Department of Experimental Psychology, University of Oxford"
+    institution   : "All Souls College, University of Oxford"
   - id            : "2"
-    institution   : "Department of Experimental Psychology, University College London"
+    institution   : "Department of Experimental Psychology, University of Oxford"
   - id            : "3"
-    institution   : "Functional Imaging Laboratory, University College London"
+    institution   : "Department of Experimental Psychology, University College London"
   - id            : "4"
+    institution   : "Functional Imaging Laboratory, University College London"
+  - id            : "5"
     institution   : "Max Planck UCL Centre for Computational Psychiatry and Ageing Research, University College London"
 
 

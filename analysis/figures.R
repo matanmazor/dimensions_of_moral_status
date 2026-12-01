@@ -299,14 +299,40 @@ fig_biology <- function(exp1_df, exp1.mwj_df, exp2_df, exp2.mwj_df, exp3_df, exp
                      hl, c('saved\nhuman-like', 'saved\nnon-human-like')) +
     ggtitle('Exp. 1: human-like biology')
   e2_dna <- biology_bars(pick(exp2_df, 'DNA'), pick(exp2.mwj_df, 'DNA'), hl, dna_saved) +
-    ggtitle('Exp. 2', subtitle = 'DNA bases')
+    ggtitle('Exp. 2')
   e3_dna <- biology_bars(pick(exp3_df, 'DNA'), pick(exp3.mwj_df, 'DNA'), hl, dna_saved, FALSE) +
-    ggtitle('Exp. 3 (pre-registered)', subtitle = 'DNA bases')
+    ggtitle('Exp. 3 (pre-registered)')
   e2_blood <- biology_bars(pick(exp2_df, 'blood'), pick(exp2.mwj_df, 'blood'), blood, blood_saved) +
-    ggtitle(NULL, subtitle = 'blood colour')
+    ggtitle(' ')
   e3_blood <- biology_bars(pick(exp3_df, 'blood'), pick(exp3.mwj_df, 'blood'), blood, blood_saved, FALSE) +
-    ggtitle(NULL, subtitle = 'blood colour')
+    ggtitle(' ')
 
   (plot_spacer() / e1 / plot_spacer() + plot_layout(heights = c(1, 2, 1))) |
-    ((e2_dna | e3_dna) / (e2_blood | e3_blood))
+    biology_brace() |
+    ((e2_dna | e3_dna) / (e2_blood | e3_blood)) +
+    plot_layout(widths = c(1.1, 0.45, 2))
+}
+
+# Curly brace linking the Exp. 1 panel (tip, left) to the DNA (top) and
+# blood-colour (bottom) rows of Exp. 2 and 3 (arms, right).
+# rx/ry are the horizontal/vertical radii of the brace's curves (in panel units;
+# the panel is tall and narrow, so ry < rx gives round-looking curves).
+biology_brace <- function(y_top = 0.74, y_tip = 0.5, x_mid = 0.5, rx = 0.3, ry = 0.07) {
+  y_bottom <- 2 * y_tip - y_top
+  arc <- function(cx, cy, from, to) {
+    a <- seq(from, to, length.out = 50)
+    data.frame(x = cx + rx * cos(a), y = cy + ry * sin(a))
+  }
+  upper <- rbind(data.frame(x = 1, y = y_top),
+                 arc(x_mid + rx, y_top - ry, pi / 2, pi),
+                 arc(x_mid - rx, y_tip + ry, 0, -pi / 2),
+                 data.frame(x = 0, y = y_tip))
+  lower <- upper %>% mutate(y = 2 * y_tip - y)   # mirror image of the upper half
+  ggplot() +
+    geom_path(data = upper, aes(x, y), linewidth = 0.8, lineend = 'round') +
+    geom_path(data = lower, aes(x, y), linewidth = 0.8, lineend = 'round') +
+    annotate('text', x = 0.72, y = y_top + 0.035, label = 'DNA bases', size = 6) +
+    annotate('text', x = 0.72, y = y_bottom - 0.035, label = 'blood colour', size = 6) +
+    coord_cartesian(xlim = c(0, 1), ylim = c(0, 1), expand = FALSE, clip = 'off') +
+    theme_void()
 }
