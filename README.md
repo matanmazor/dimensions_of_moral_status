@@ -46,6 +46,7 @@ One row per participant × alien pair.
 | `conscPos`, `conscNeg` | Consciousness ratings (0–100) for the feature-positive and feature-negative species |
 | `consc_diff` | `conscPos − conscNeg` |
 | `description` | Participant's free-text description of the difference between the species |
+| `first_session` | `FALSE` for repeat sessions by participants who took part more than once (Exp. 2: 1, Exp. 3: 5). These are kept in the chains but excluded from analyses of consciousness ratings |
 
 ## Privacy
 

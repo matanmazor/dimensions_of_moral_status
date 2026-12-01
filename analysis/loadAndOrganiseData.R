@@ -50,10 +50,19 @@ load_chain <- function(exp_number, chain_number) {
     tidy_trials(chain_number)
 }
 
+# A few participants took part more than once (Exp. 2: 1, Exp. 3: 5). Their
+# sessions are kept in the chains (later participants' N- depended on them), but
+# consciousness ratings are analysed from the first session only. Chronologically,
+# the first session is always the one in the lower-numbered chain, or at the
+# earlier position within the same chain (verified against session timestamps).
 finalise <- function(df, dimension_levels) {
   df %>%
     mutate(consc_diff = conscPos - conscNeg,
-           dimension = factor(dimension, levels = dimension_levels))
+           dimension = factor(dimension, levels = dimension_levels)) %>%
+    group_by(subj_id) %>%
+    mutate(first_session = chain_number * 1000 + participant_number ==
+             min(chain_number * 1000 + participant_number)) %>%
+    ungroup()
 }
 
 # %% Experiment 1 %%

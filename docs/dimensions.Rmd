@@ -102,7 +102,7 @@ knitr::include_graphics("figs/design.png")
 
 ## Results
 
-```{r load_and_format, echo=FALSE, cache=TRUE, results='hide'}
+```{r load_and_format, echo=FALSE, results='hide'}
 # Preprocess the raw (pseudonymised) JATOS exports into experiments/Exp*/data/all_data.csv
 source('../analysis/loadAndOrganiseData.R')
 
@@ -117,7 +117,7 @@ The research complied with all relevant ethical regulations and was approved by 
 
 ### Consciousness ratings
 
-```{r consc1_diff, echo=FALSE, cache=TRUE}
+```{r consc1_diff, echo=FALSE}
 exp1.long_df <- exp1_df %>%
   dplyr::select('chain_number',
          'participant_number',
@@ -150,7 +150,7 @@ fig_consc1(exp1.long_df, exp1.main_diff)
 
 ### Moral judgments
 
-```{r mwj1, echo=FALSE, cache=TRUE}
+```{r mwj1, echo=FALSE}
 
 exp1.mwj_df <- exp1_df %>%
   dplyr::select('chain_number',
@@ -159,7 +159,8 @@ exp1.mwj_df <- exp1_df %>%
          'dimension',
          'mwj',
          'numNeg',
-         'consc_diff') %>%
+         'consc_diff',
+         'first_session') %>%
   mutate(numNegPost = ifelse(mwj=='pos',
                     numNeg+1,
                     numNeg-1));
@@ -169,12 +170,13 @@ exp1.mwj_zeroth_participant <- exp1.mwj_df %>%
   filter(participant_number==10) %>%
   mutate(
     participant_number=0,
-    subj_id=0,
+    subj_id='0',
     numNeg = 10,
     numNegPost = 10)
 
 
-exp1.mwj_df <- bind_rows(exp1.mwj_df %>%mutate(subj_id=participant_number), exp1.mwj_zeroth_participant);
+# the zeroth participant (N- = 10) is only used to draw the start of each chain
+exp1.mwj_plot_df <- bind_rows(exp1.mwj_df, exp1.mwj_zeroth_participant);
 
 # average N- at the end of the chain
 exp1.end_of_chain <- exp1.mwj_df %>%
@@ -214,7 +216,7 @@ If our participants were only considering the number of aliens in each group, wi
 
 ### The relation between moral judgments and consciousness ratings
 
-```{r relation1, echo=FALSE, cache=TRUE}
+```{r relation1, echo=FALSE}
 exp1.relation_df <- exp1.mwj_df %>% 
   group_by(dimension) %>%
   summarise(consc_diff=mean(consc_diff), 
@@ -222,7 +224,7 @@ exp1.relation_df <- exp1.mwj_df %>%
 ```
 
 ```{r exp1, fig.width=10, fig.height=10, fig.cap="Exp. 1: results. A: the between-subject staircase procedure. Each circle represents one participant. The number of feature-negative aliens increased following decisions to save the feature-positive group, and decreased following decisions to save the feature-negative group. B: the number of feature-negative aliens in the five chains, for each of the eight dimensions. C: mean number of feature-negative aliens at the end of the chain, plotted against the difference in consciousness ratings between feature-positive and feature-negative aliens per individual dimensions. "}
-fig_exp1(exp1.mwj_df, exp1.end_of_chain, exp1.relation_df, two_sided_null)
+fig_exp1(exp1.mwj_plot_df, exp1.end_of_chain, exp1.relation_df, two_sided_null)
 ```
 
 We show above that the perceived consciousness of imaginary aliens was informed by descriptions of behaviours which are interpreted in the scientific literature on animal consciousness as signs of phenomenal richness, evaluative richness, unity, temporality, and selfhood [@birch2020], as well as by beliefs about their biological resemblance to humans. We also showed that these same factors contributed to moral judgments about these imaginary aliens. Our experimental design was not optimized to test for a causal link between these two findings, but it did allow us to quantify the extent to which variability in beliefs about consciousness explains variability in judgments of moral status.
@@ -239,12 +241,13 @@ Experiment 2 followed a similar procedure to Experiment 1, with the following ch
 
 ## Results
 
-A total of 212 English-speaking adults took part in the experiment, in 2 chains of 105 and 107 participants. Participants provided meaningful descriptions of the different dimensions. All recorded responses, including verbal descriptions, are openly available on [github.com/matanmazor/dimensions_of_moral_status](https://github.com/matanmazor/dimensions_of_moral_status).
+A total of `r n_distinct(exp2_df$subj_id)` English-speaking adults took part in the experiment, in 2 chains of `r n_distinct(exp2_df[exp2_df$chain_number==1, c('subj_id','participant_number')])` and `r n_distinct(exp2_df[exp2_df$chain_number==2, c('subj_id','participant_number')])` participants.^[Due to a technical error, one participant took part in the experiment more than once. We therefore only used consciousness ratings from the first recorded session of this participant. Since decisions in the fire dilemma affect the decisions presented to later participants in the chain, this could not be done for $N^-$, our measure of perceived moral status.] Participants provided meaningful descriptions of the different dimensions. All recorded responses, including verbal descriptions, are openly available on [github.com/matanmazor/dimensions_of_moral_status](https://github.com/matanmazor/dimensions_of_moral_status).
 
 ### Consciousness ratings
 
-```{r consciousness_ratings2, echo=FALSE, cache=TRUE}
+```{r consciousness_ratings2, echo=FALSE}
 exp2.long_df <- exp2_df %>%
+  filter(first_session) %>%
   dplyr::select('chain_number',
          'participant_number',
          'subj_id',
@@ -280,7 +283,7 @@ Participants reported the degree to which they believed the different alien spec
 
 ### Moral judgments
 
-```{r mwj2, echo=FALSE, cache=TRUE}
+```{r mwj2, echo=FALSE}
 exp2.mwj_df <- exp2_df %>%
   dplyr::select('chain_number',
          'participant_number',
@@ -288,7 +291,8 @@ exp2.mwj_df <- exp2_df %>%
          'dimension',
          'mwj',
          'numNeg',
-         'consc_diff') %>%
+         'consc_diff',
+         'first_session') %>%
   mutate(numNegPost = ifelse(mwj=='pos',
                     numNeg+1,
                     numNeg-1));
@@ -314,10 +318,10 @@ In line with the results from Experiment 1, $N^-$ was highest for discrimination
 
 Next, mirror self-recognition had moral value ($N^-=$ `r printnum(exp2.end_of_chain$mirror)`, but see above caveat about convergence), whereas the tendency to hide after a shameful act (stealing from others), also typically taken as a sign of self-awareness, had a neutral moral value ($N^-=$ `r printnum(exp2.end_of_chain$deception)`). This was the case even though participants saw it as a reliable sign of consciousness (mean difference in consciousness ratings for hiders and non-hiders: `r apa_print(t.test(exp2.main_diff$deception))$estimate`). Participants also attributed greater value to the lives of aliens whose DNA was composed of the same DNA bases as human DNA ($N^-=$ `r printnum(exp2.end_of_chain$DNA)`). Finally, eye configuration ($N^-=$ `r printnum(exp2.end_of_chain$eyes)`), the colour of the blood ($N^-=$ `r printnum(exp2.end_of_chain$blood)`), and the number of limbs ($N^-=$ `r printnum(exp2.end_of_chain$limbs)`), all had only small to negligible effects on moral judgments.
 
-```{r relation2, echo=FALSE, cache=TRUE}
+```{r relation2, echo=FALSE}
 exp2.relation_df <- exp2.mwj_df %>% 
   group_by(dimension) %>%
-  summarise(consc_diff=mean(consc_diff), 
+  summarise(consc_diff=mean(consc_diff[first_session]), 
             numNeg=mean(numNegPost[participant_number>10]))
 ```
 
@@ -335,14 +339,15 @@ Experiment 3 was designed to replicate the results of Exp. 2 in a pre-registered
 
 ## Methods
 
-A total of 390 participants took part in Exp. 3, in three chains of 130 participants (30 excluded “burn-in” steps + 100 included steps). Apart from the number of participants, it was identical to Exp. 2. A pre-registration document is available at <https://doi.org/10.17605/OSF.IO/DYSQZ>.
+A total of `r nrow(distinct(exp3_df, subj_id, chain_number, participant_number))` sessions from `r n_distinct(exp3_df$subj_id)` participants^[Due to a technical error, five participants took part in the experiment more than once. We therefore only used consciousness ratings from the first recorded session of these participants. Since decisions in the fire dilemma affect the decisions presented to later participants in the chain, this could not be done for $N^-$, our measure of perceived moral status.] took part in Exp. 3, in three chains of 130 participants (30 excluded “burn-in” steps + 100 included steps). Apart from the number of participants, it was identical to Exp. 2. A pre-registration document is available at <https://doi.org/10.17605/OSF.IO/DYSQZ>.
 
 ## Results
 
 ### Consciousness ratings
 
-```{r consciousness_ratings3, echo=FALSE, cache=TRUE}
+```{r consciousness_ratings3, echo=FALSE}
 exp3.long_df <- exp3_df %>%
+  filter(first_session) %>%
   dplyr::select('chain_number',
          'participant_number',
          'subj_id',
@@ -380,7 +385,7 @@ exp3.consc_anova <- sub(', $p', paste0(', $\\mathit{MSE} = ', printnum(exp3.cons
 A significant difference in consciousness ratings between feature positive and feature negative aliens was observed for all alien pairs. All effects apart from the number of limbs survived a Bonferroni correction for multiple comparisons. Furthermore, an analysis of variance revealed that a difference in consciousness ratings between feature-positive and feature-negative aliens was significantly different for the 8 features of interest (`r exp3.consc_anova`). A post-hoc t-test confirmed that the difference in consciousness ratings was significantly higher in the four psychological items than in the physical ones (`r apa_print(t.test(exp3.main_diff$psych-exp3.main_diff$phys))$full_result`).
 
 
-```{r mwj3, echo=FALSE, cache=TRUE}
+```{r mwj3, echo=FALSE}
 
 exp3.mwj_df <- exp3_df %>%
   dplyr::select('chain_number',
@@ -389,7 +394,8 @@ exp3.mwj_df <- exp3_df %>%
          'dimension',
          'mwj',
          'numNeg',
-         'consc_diff') %>%
+         'consc_diff',
+         'first_session') %>%
   mutate(numNegPost = ifelse(mwj=='pos',
                     numNeg+1,
                     numNeg-1));
@@ -435,10 +441,10 @@ anova_result <- aov(numNegPost ~ dimension, data = exp3_thinned)
 
 To test for the effect of alien descriptions on moral status, we examined the distribution of $N^-$ values for each alien pair. In order not to inflate our false-positive rate due to the temporally autocorrelated structure of single chains, we revised our pre-registered plan and extracted the effective sample size using Neal's approximation [@kass1998] before running a t-test against 10. Even using this conservative method, $N^-$ values were significantly higher than 10 for all items apart from the number of limbs and experience projection (hiding).  A one-way ANOVA on downsampled chains [we thinned each chain to approximately independent samples based on the effective sample size, @kass1998] revealed that the effect on $N^{-}$ differed significantly across dimensions (`r apa_print(anova_result)$statistic`).
 
-```{r relation3, echo=FALSE, cache=TRUE}
+```{r relation3, echo=FALSE}
 exp3.relation_df <- exp3.mwj_df %>% 
   group_by(dimension) %>%
-  summarise(consc_diff=mean(consc_diff), 
+  summarise(consc_diff=mean(consc_diff[first_session]), 
             numNeg=mean(numNegPost[participant_number>30]))
 ```
 
@@ -545,15 +551,22 @@ fig_exp4(exp4_df)
 
 # The value of human-like biology
 
+```{r bio_data}
+# consciousness ratings: first session of each participant only
+exp2.bio_df <- exp2.mwj_df %>% filter(first_session)
+exp3.bio_df <- exp3.mwj_df %>% filter(first_session)
+```
+
 Across the experiments 1-3, we found that biological resemblance to humans had an effect on the perceived consciousness of aliens, as well as on the moral status that participants attached to them. One possibility is that these two effects have unique causes: we attach moral significance to human-like biology independent of the effects that this has on consciousness ascriptions. But an alternative is that the two effects are causally related. For example, we may attach moral significance to human-like biology because learning that someone is biologically similar to us increases the probability that they are conscious.
 
 In order to test if the two effects were related, we contrasted the difference in consciousness ratings between human-like and non-human-like aliens as a function of participants' decision in the fire dilemma. In all three experiments, we find that those participants who saved the biologically human-like group also thought they tended to be more conscious. (see Fig. \@ref(fig:biology)). In Exp. 1, participants who chose to save aliens that resembled humans in their biological makeup also saw these aliens as more conscious (`r apa_print(exp1.mwj_df %>% filter(dimension=='biology' & mwj=='pos')%>%pull(consc_diff)%>%t.test())$statistic`), but this was not true for participants who chose to save the feature-negative group (`r apa_print(exp1.mwj_df %>% filter(dimension=='biology' & mwj=='neg')%>%pull(consc_diff)%>%t.test())$statistic`). The difference between the two groups was in itself significant (`r apa_print(t.test(-consc_diff~mwj, exp1.mwj_df%>%filter(dimension=='biology')))$full_result`).
 
 ```{r biology, fig.width=12, fig.height=9, fig.cap="The value of human-like biology. Plotting consciousness ratings for the feature-positive (grey) and feature-negative (white) groups as a function of participants' decisions in the fire dilemma. A difference in consciousness ratings between human-like and non-human-like aliens appears only in the group of participants who saved the human-like aliens. Error bars represent the standard error of the mean."}
-fig_biology(exp1_df, exp1.mwj_df, exp2_df, exp2.mwj_df, exp3_df, exp3.mwj_df)
+fig_biology(exp1_df, exp1.mwj_df, exp2_df %>% filter(first_session), exp2.bio_df,
+            exp3_df %>% filter(first_session), exp3.bio_df)
 ```
 
-The same pattern was observed when focusing on individual markers of human-like biology in Exp. 2, and was replicated in a set of pre-registered tests in Exp. 3. Participants who chose to save aliens whose DNA bases were chemically similar to those of humans perceived them as more conscious (Exp. 2: `r apa_print(exp2.mwj_df %>% filter(dimension=='DNA' & mwj=='pos')%>%pull(consc_diff)%>%t.test())$statistic`; Exp. 3 (pre-registered): `r apa_print(exp3.mwj_df %>% filter(dimension=='DNA' & mwj=='pos')%>%pull(consc_diff)%>%t.test())$statistic`), whereas participants who chose to save the other group showed no difference (Exp. 2: `r apa_print(exp2.mwj_df %>% filter(dimension=='DNA' & mwj=='neg')%>%pull(consc_diff)%>%t.test())$statistic`; Exp. 3 (pre-registered): `r apa_print(exp3.mwj_df %>% filter(dimension=='DNA' & mwj=='neg')%>%pull(consc_diff)%>%t.test())$statistic`), with a significant interaction pattern (Exp. 2: `r apa_print(t.test(consc_diff~mwj, exp2.mwj_df%>%filter(dimension=='DNA')))$statistic`; Exp. 3 (pre-registered): `r apa_print(t.test(consc_diff~mwj, exp3.mwj_df%>%filter(dimension=='DNA')))$statistic`). Similarly, participants who chose to save red-blooded aliens thought they were more likely to be conscious than yellow-blooded aliens (Exp. 2: `r apa_print(exp2.mwj_df %>% filter(dimension=='blood' & mwj=='pos')%>%pull(consc_diff)%>%t.test())$statistic`; Exp. 3 (pre-registered): `r apa_print(exp3.mwj_df %>% filter(dimension=='blood' & mwj=='pos')%>%pull(consc_diff)%>%t.test())$statistic`), this was not the case for participants who saved the yellow-blooded aliens (Exp. 2: `r apa_print(exp2.mwj_df %>% filter(dimension=='blood' & mwj=='neg')%>%pull(consc_diff)%>%t.test())$statistic`; Exp. 3 (pre-registered): `r apa_print(exp3.mwj_df %>% filter(dimension=='blood' & mwj=='neg')%>%pull(consc_diff)%>%t.test())$statistic`), and the interaction was again significant (Exp. 2: `r apa_print(t.test(consc_diff~mwj, exp2.mwj_df%>%filter(dimension=='blood')))$statistic`; Exp. 3 (pre-registered): `r apa_print(t.test(consc_diff~mwj, exp3.mwj_df%>%filter(dimension=='blood')))$statistic`). Together, we find a strong coupling between the effects of human-like biology on consciousness ratings and on moral decision-making.
+The same pattern was observed when focusing on individual markers of human-like biology in Exp. 2, and was replicated in a set of pre-registered tests in Exp. 3. Participants who chose to save aliens whose DNA bases were chemically similar to those of humans perceived them as more conscious (Exp. 2: `r apa_print(exp2.bio_df %>% filter(dimension=='DNA' & mwj=='pos')%>%pull(consc_diff)%>%t.test())$statistic`; Exp. 3 (pre-registered): `r apa_print(exp3.bio_df %>% filter(dimension=='DNA' & mwj=='pos')%>%pull(consc_diff)%>%t.test())$statistic`), whereas participants who chose to save the other group showed no difference (Exp. 2: `r apa_print(exp2.bio_df %>% filter(dimension=='DNA' & mwj=='neg')%>%pull(consc_diff)%>%t.test())$statistic`; Exp. 3 (pre-registered): `r apa_print(exp3.bio_df %>% filter(dimension=='DNA' & mwj=='neg')%>%pull(consc_diff)%>%t.test())$statistic`), with a significant interaction pattern (Exp. 2: `r apa_print(t.test(consc_diff~mwj, exp2.bio_df%>%filter(dimension=='DNA')))$statistic`; Exp. 3 (pre-registered): `r apa_print(t.test(consc_diff~mwj, exp3.bio_df%>%filter(dimension=='DNA')))$statistic`). Similarly, participants who chose to save red-blooded aliens thought they were more likely to be conscious than yellow-blooded aliens (Exp. 2: `r apa_print(exp2.bio_df %>% filter(dimension=='blood' & mwj=='pos')%>%pull(consc_diff)%>%t.test())$statistic`; Exp. 3 (pre-registered): `r apa_print(exp3.bio_df %>% filter(dimension=='blood' & mwj=='pos')%>%pull(consc_diff)%>%t.test())$statistic`), this was not the case for participants who saved the yellow-blooded aliens (Exp. 2: `r apa_print(exp2.bio_df %>% filter(dimension=='blood' & mwj=='neg')%>%pull(consc_diff)%>%t.test())$statistic`; Exp. 3 (pre-registered): `r apa_print(exp3.bio_df %>% filter(dimension=='blood' & mwj=='neg')%>%pull(consc_diff)%>%t.test())$statistic`), and the interaction was again significant (Exp. 2: `r apa_print(t.test(consc_diff~mwj, exp2.bio_df%>%filter(dimension=='blood')))$statistic`; Exp. 3 (pre-registered): `r apa_print(t.test(consc_diff~mwj, exp3.bio_df%>%filter(dimension=='blood')))$statistic`). Together, we find a strong coupling between the effects of human-like biology on consciousness ratings and on moral decision-making.
 
 # Discussion
 
