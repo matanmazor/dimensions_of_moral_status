@@ -1,157 +1,95 @@
-# %% Experiment 1 %% 
+# Preprocessing: raw JATOS exports -> one tidy CSV per experiment.
+#
+# Reads  experiments/Exp{1,2,3}/data/jatos_results_chain*.txt
+# Writes experiments/Exp{1,2,3}/data/all_data.csv
+#
+# Paths are relative to a folder one level below the repository root (docs/ or
+# analysis/), which is where this script is sourced from by docs/dimensions.Rmd.
+# Participant IDs in the raw files are pseudonyms (P0001, P0002, ...).
 
-# The first chain of experiment 1 is handled separately because we didn't yet document chain number, 
-# and we had syncing problems with two participants that are now excluded. 
+suppressPackageStartupMessages({
+  library(dplyr)
+  library(readr)
+  library(stringr)
+})
 
-exp1.chain1 <- list();
+data_dir <- function(exp_number) sprintf('../experiments/Exp%d/data', exp_number)
 
-exp1.chain1$list <- read_file('../experiments/Exp1/data/jatos_results_chain1.txt') %>%
-  str_split("Consent given.\nConsent given.\n")
-
-exp1.chain1$df <- data.frame();
-
-for (i in 2:length(exp1.chain1$list[[1]])) {
-  
-  this_subject <- read.csv(text=exp1.chain1$list[[1]][i]) %>%
-    dplyr::select(c('PROLIFIC_PID',
-                    'participant_number',
-                    'mwj',
-                    'conscPos',
-                    'conscNeg',
-                    'dimension',
-                    'numNeg',
-                    'description',
-                    'responses',
-                    'trial_type'));
-  
-  exp1.chain1$df <- rbind(exp1.chain1$df, this_subject);
+# Raw JATOS exports concatenate one CSV per participant, separated by two
+# "Consent given." lines (written by the consent components).
+read_jatos_chain <- function(path) {
+  chunks <- read_file(path) %>%
+    str_remove('^﻿') %>%
+    str_replace_all('\r\n', '\n') %>%
+    str_split('Consent given.\nConsent given.\n')
+  chunks <- chunks[[1]][-1]
+  bind_rows(lapply(chunks, function(chunk)
+    read.csv(text = chunk, colClasses = 'character')))
 }
 
-# Excluded due to a technical issue in data collection
-excluded <- c('P0011','P0009');
+trial_columns <- c('PROLIFIC_PID', 'participant_number', 'mwj', 'conscPos',
+                   'conscNeg', 'dimension', 'numNeg', 'description')
 
-exp1.chain1$df.trials <- exp1.chain1$df %>%
-  filter(trial_type=='html-moral-worth-slides-trial' & !(PROLIFIC_PID %in%excluded)) %>%
-  dplyr::select(c('PROLIFIC_PID',
-                  'participant_number',
-                  'mwj',
-                  'conscPos',
-                  'conscNeg',
-                  'dimension',
-                  'numNeg',
-                  'description'))%>%
-  rename(subj_id = PROLIFIC_PID)%>%
-  mutate(description=str_squish(description))%>%
-  arrange('participant_number')%>%
-  mutate(participant_number=ifelse((subj_id=='P0012' | subj_id=='P0010'),
-                                   participant_number,participant_number-1),
-         subj_id=participant_number);
-
-exp1.chain1$df.trials$chain_number=1;
-exp1.chain1$df.trials%>%relocate('chain_number');
-
-write.csv(exp1.chain1$df.trials,'../experiments/Exp1/data/jatos_results_chain1.csv')
-
+tidy_trials <- function(df, chain_number) {
+  df %>%
+    filter(str_detect(trial_type, '^html-moral-worth')) %>%
+    dplyr::select(all_of(trial_columns)) %>%
+    rename(subj_id = PROLIFIC_PID) %>%
+    mutate(chain_number = chain_number,
+           participant_number = as.integer(participant_number),
+           conscPos = as.numeric(conscPos),
+           conscNeg = as.numeric(conscNeg),
+           numNeg = as.integer(numNeg),
+           description = str_squish(description)) %>%
+    relocate(chain_number)
+}
 
 load_chain <- function(exp_number, chain_number) {
-  
-  chain <-list()
-  
-  chain$list <- read_file(
-    sprintf('../experiments/Exp%d/data/jatos_results_chain%d.txt',
-            exp_number, chain_number)) %>%
-    str_split("Consent given.\nConsent given.\n")
-  
-  chain$df <- data.frame();
-  
-  for (i in 2:length(chain$list[[1]])) {
-    chain$df <- rbind(chain$df, read.csv(text=chain$list[[1]][i]))
-  }
-  
-  chain$df.trials <- chain$df %>%
-    filter(str_detect(trial_type,'^html-moral-worth')) %>%
-    dplyr::select(c('chain_number',
-                    'PROLIFIC_PID',
-                    'participant_number',
-                    'mwj',
-                    'conscPos',
-                    'conscNeg',
-                    'dimension',
-                    'numNeg',
-                    'description'))%>%
-    rename('subj_id' = 'PROLIFIC_PID')%>%
-    mutate(description=str_squish(description))%>%
-    arrange('participant_number')
-  
-  chain$df.trials$chain_number = chain_number;
-  
-  write.csv(chain$df.trials,
-            sprintf('../experiments/Exp%d/data/jatos_results_chain%d.csv',exp_number,chain_number))
-  
-  return(chain)
+  read_jatos_chain(sprintf('%s/jatos_results_chain%d.txt',
+                           data_dir(exp_number), chain_number)) %>%
+    tidy_trials(chain_number)
 }
 
-exp1.chain2 <- load_chain(1,2);
-exp1.chain3 <- load_chain(1,3);
-exp1.chain4 <- load_chain(1,4);
-exp1.chain5 <- load_chain(1,5);
+finalise <- function(df, dimension_levels) {
+  df %>%
+    mutate(consc_diff = conscPos - conscNeg,
+           dimension = factor(dimension, levels = dimension_levels))
+}
 
-exp1_df <- rbind(exp1.chain1$df.trials, 
-                 exp1.chain2$df.trials, 
-                 exp1.chain3$df.trials,
-                 exp1.chain4$df.trials,
-                 exp1.chain5$df.trials)%>%
-  mutate(consc_diff = conscPos-conscNeg,
-         dimension=factor(dimension, levels=c(
-           'size',
-           'appearance',
-           'biology',
-           'unity',
-           'pRichness',
-           'eRichness',
-           'time',
-           'self')));
+# %% Experiment 1 %%
 
-write.csv(exp1_df,'../experiments/Exp1/data/all_data.csv')
+# Chain 1 was run before chain numbers were logged, and two participants were
+# affected by a syncing problem in data collection and are excluded. For the
+# remaining participants, the logged participant number is shifted by one
+# (except for two participants whose numbers were logged correctly).
+exp1_chain1_excluded <- c('P0011', 'P0009')
+exp1_chain1_correct_numbers <- c('P0012', 'P0010')
 
-# %% Experiment 2 %% 
+exp1_chain1 <- load_chain(1, 1) %>%
+  filter(!(subj_id %in% exp1_chain1_excluded)) %>%
+  mutate(participant_number = ifelse(subj_id %in% exp1_chain1_correct_numbers,
+                                     participant_number,
+                                     participant_number - 1L),
+         subj_id = as.character(participant_number))
 
-exp2.chain1 <- load_chain(2,1);
-exp2.chain2 <- load_chain(2,2);
+exp1_df <- bind_rows(exp1_chain1, lapply(2:5, function(i) load_chain(1, i))) %>%
+  finalise(c('size', 'appearance', 'biology', 'unity',
+             'pRichness', 'eRichness', 'time', 'self'))
 
-exp2_df <- rbind(exp2.chain1$df.trials, 
-                 exp2.chain2$df.trials)%>%
-  mutate(consc_diff = conscPos-conscNeg,
-         dimension=factor(dimension, levels=c(
-           'limbs',
-           'blood',
-           'eyes',
-           'DNA',
-           'deception',
-           'trace',
-           'discrimination',
-           'mirror')));
+write.csv(exp1_df, file.path(data_dir(1), 'all_data.csv'))
 
-write.csv(exp2_df,'../experiments/Exp2/data/all_data.csv')
+# %% Experiment 2 %%
 
-# %% Experiment 3
+exp2_df <- bind_rows(lapply(1:2, function(i) load_chain(2, i))) %>%
+  finalise(c('limbs', 'blood', 'eyes', 'DNA',
+             'deception', 'trace', 'discrimination', 'mirror'))
 
-exp3.chain1 <- load_chain(3,1);
-exp3.chain2 <- load_chain(3,2);
-exp3.chain3 <- load_chain(3,3);
+write.csv(exp2_df, file.path(data_dir(2), 'all_data.csv'))
 
-exp3_df <- rbind(exp3.chain1$df.trials, 
-                 exp3.chain2$df.trials,
-                 exp3.chain3$df.trials)%>%
-  mutate(consc_diff = conscPos-conscNeg,
-         dimension=factor(dimension, levels=c(
-           'eyes',
-           'limbs',
-           'DNA',
-           'blood',
-           'discrimination',
-           'trace',
-           'mirror',
-           'deception')));
+# %% Experiment 3 %%
 
-write.csv(exp3_df,'../experiments/Exp3/data/all_data.csv')
+exp3_df <- bind_rows(lapply(1:3, function(i) load_chain(3, i))) %>%
+  finalise(c('eyes', 'limbs', 'DNA', 'blood',
+             'discrimination', 'trace', 'mirror', 'deception'))
+
+write.csv(exp3_df, file.path(data_dir(3), 'all_data.csv'))

@@ -1,6 +1,6 @@
 ---
-title             : "Dimensions of Moral Status"
-shorttitle        : "Dimensions of Moral Status"
+title             : "Behavioural Markers of Consciousness Shape Moral Status Judgments"
+shorttitle        : "Behavioural Markers of Consciousness Shape Moral Status Judgments"
 
 author: 
   - name          : "Matan Mazor"
@@ -8,7 +8,7 @@ author:
     corresponding : yes    # Define only one corresponding author
     address       : "All Souls College, High Street, Oxford OX1 4AL"
     email         : "matan.mazor@psy.ox.ac.uk"
-  - name          : "Ariana Risoli"
+  - name          : "Arianna Risoli"
     affiliation   : "2"
   - name          : "Anna Eberhardt"
     affiliation   : "2"
@@ -21,18 +21,15 @@ affiliation:
   - id            : "2"
     institution   : "Department of Experimental Psychology, University College London"
   - id            : "3"
-    institution   : "Wellcome Centre for Human Neuroimaging, University College London"
+    institution   : "Functional Imaging Laboratory, University College London"
   - id            : "4"
-    institution   : "Max Planck UCL Centre for Computational Psychiatry and Aging Research"
+    institution   : "Max Planck UCL Centre for Computational Psychiatry and Ageing Research, University College London"
 
 
 abstract: |
-  Whether someone is conscious or not has important ethical and legal implications. For example, animal welfare regulations seek to minimize subjective suffering in sentient animals, and discussions about AI ethics focus on the possibility of artificial consciousness as a key concern. However, the presence of consicousness cannot be directly perceived, but must be inferred from external cues such as behaviour and biological makeup. Furthermore, consciousness can vary along more than one dimension, with some potentially more ethically relevant than others. In three experiments (one pre-registered, total N=652), we find that people form beliefs about consciousness based on behaviours that are considered markers of consciousness in the scientific literature. Using a between-subject staircasing procedure, we then show that beliefs about consciousness contribute to the moral status of imagined aliens, and that such beliefs partly explain the moral significance people attach to biological similarity to humans. Finally, we find that markers of visual awareness contribute more to moral status than markers of self-awarensss, despite similar effects on the perception of consciousness. We discuss implications for societal and legal discussions of non-human ethics. 
-  
-  <!-- https://tinyurl.com/ybremelq -->
-  
+  Whether an individual is conscious or not has important ethical and legal implications. For example, animal welfare regulations seek to minimize suffering in conscious animals, and AI ethics discussions focus on the possibility of artificial consciousness as a key concern.  Critically, consciousness cannot be directly perceived, but must be inferred from external cues such as behaviour and biological makeup. It remains unknown how people form such inferences. In four experiments, English-speaking adults formed beliefs about consciousness based on behaviours that are considered markers of consciousness in the scientific literature. A between-subject staircasing procedure revealed that beliefs about consciousness contribute to moral status, and that such beliefs partly explain the moral significance of biological similarity to humans. Finally, different dimensions of consciousness contributed to moral status in varying degrees: mirror self-recognition, for example, was a strong determinant of perceived consciousness, but had only a limited effect on moral status. We discuss implications for societal and legal discussions of non-human ethics.
+
 keywords          : "moral status, consciousness, ethics, meta-science"
-wordcount         : "5,293"
 
 floatsintext      : no
 linenumbers       : yes
@@ -49,51 +46,49 @@ bibliography: references.bib
 ---
 
 ```{r, setup, include = FALSE}
-library('groundhog')
-groundhog.library(
-  c('papaja',
-    'tidyverse',
-    'ggrepel',
-    'LaplacesDemon' # for ESS
-    ), "2023-12-01"
-)
-knitr::opts_chunk$set(fig.pos = "!H", out.extra = "",warning=F,echo=F,message=F,cache=T)
+library('papaja')
+library('tidyverse')
+library('ggrepel')
+library('LaplacesDemon') # for ESS
+library('coda') # for Rhat
+library('knitr')
+source('../analysis/figures.R')
 
+knitr::opts_chunk$set(fig.pos = "!H", out.extra = "", warning = F, echo = F, message = F,
+                      cache = F, dpi = 300)
 ```
 
 # Introduction
 
-An entity has *Moral Status* if and only if "it or its interests morally matter to some degree for the entity’s own sake" [@jaworska2013]. The attribution of moral status to a being affects how their interests are taken into account in everyday decision making. For example, the choice not to eat meat is often motivated by an attribution of non-trivial moral status to farm animals. But how do we decide which entities are worthy of a higher moral status, or, conversely, which can be exploited and harmed without concern for their interests?
+An entity can be said to have *moral status* when "it or its interests morally matter to some degree for the entity’s own sake" [@jaworska2013]. The attribution of moral status to a being affects how their interests are taken into account in everyday decision making. For example, the choice not to eat meat is often motivated by an attribution of non-trivial moral status to farm animals. But how do we decide which entities are worthy of a higher moral status, or, conversely, which can be exploited and harmed without concern for their interests?
 
-Philosophers have long debated which factors should be taken into account when determining the moral status of agents. Utilitarian philosophers Jeremy Bentham [-@bentham1789] and John Stuart Mill [-@mill1861] attached moral status to the capacity to suffer, or to sentience more generally. Contemporary philosophical writings about the origins of moral status debate the extent to which they should be based in private, qualitative experience, or rather in functional or behavioural features which can be observed by others and scientifically quantified [@carruthers2019; @danaher2020; @levy2014; @dawkins2003]. Crucially, regardless of what the normative answer to this question is, in actual moral decision-making we only have access to the behaviour of other agents, and need to infer their internal states from these third-person observations. In other words, regardless of whether moral status *should* be based on behaviour or experience, in practice it *must* be based on behaviour, because we can never directly perceive the subjective experience of others.
+Philosophers have long debated which factors should be taken into account when determining the moral status of individuals. Utilitarian philosophers Jeremy Bentham [-@bentham1789] and John Stuart Mill [-@mill1861] attached moral status to the capacity to suffer, or to sentience more generally. Contemporary philosophical writings about the origins of moral status debate the extent to which they should be grounded in private, qualitative experience, or rather in functional or behavioural features which can be observed by others and scientifically quantified [@carruthers2019; @danaher2020; @levy2014; @dawkins2003]. Crucially, regardless of what the normative answer to this question is, in actual moral decision-making we only have access to the observable properties of other individuals, such as their behaviour and physiology, and need to infer their internal states from these third-person observations. In other words, regardless of whether moral status *should* be based on public observations or private experiences, in practice it *must* be based on observable properties, because we can never directly perceive the subjective experience of others.
 
-In psychology, behavioural observations are commonly used to learn about internal mental processes, which are often assumed to have an experiential nature for the subject. In comparative psychology, clever experimental manipulations allow scientists to deduce latent mental variables from observable behaviour. The mirror mark test is one such manipulation, in which an animal's response to an unfamiliar mark on its own reflection in the mirror is taken as a measure of self-awareness – a mental property that cannot be directly observed [@gallup1970]. Other known examples are the study of caching behaviour as a measure of episodic memory [@clayton1998] and the use of trace-conditioning as a measure of conscious perception [@clark2002]. In all of the above examples, scientists explain an observable behaviour as emerging from an internal mental state.
+In psychology, behavioural observations allows inferences on internal mental processes, which are often assumed to have an experiential nature for the subject. In comparative psychology (the study of animal cognition), clever experimental manipulations allow scientists to deduce latent mental variables from observable behaviour. The mirror mark test is one such manipulation, in which an animal's response to an unfamiliar mark on its own reflection in the mirror is taken as a measure of self-awareness – a mental property that cannot be directly observed [@gallup1970]. Other well-known examples are the study of caching behaviour as a measure of episodic memory [@clayton1998] and the use of trace-conditioning — the learning of associations between temporally separated events — as a measure of conscious perception [@clark2002]. In all of the above examples, scientists explain an observable behaviour as emerging from an internal mental state.
 
-Here we asked whether non-scientists would also use these and similar behaviours as indicating the presence of private mental states. We then asked whether these inferences about consciousness would bias participants' moral decision making, and whether some dimensions of conscious experience [@birch2020] contribute to moral status more than others.
+In turn, beliefs about internal mental states have been shown to correlate with moral concerns toward others. Specifically, previous research has demonstrated that participants attach moral significance to intelligence [@piazza2016; @wilks2021] and to the presence of subjective experience [@gray2007]. Evidence from these and similar studies have led @gray2012 to argue that mind perception – the ascription of mental states to other entities – underpins judgments of moral concern.
+
+Here we combine these two separate lines of work — comparative research on animal cognition and research in social psychology on the origins of human morality — to answer two questions about the links between perceived consciousness and morality. First, we ask whether members of the general public infer the presence of “consciousness” – as they interpret this word – from observed behaviours that are often taken by comparative psychologists as markers of private mental states. And second, we ask whether these inferences in turn shape their moral decision making in relation to hypothetical questions of life and death. We separately assess the relevance of behavioural markers of a) perceptual (visual) consciousness, b) the capacity to experience rich valenced states such as suffering, c) self-awareness, and d) the unity of experience in time and across senses. In doing so, we not only ask whether perceived consciousness exerts influence over moral decision making, but also determine which dimensions of conscious experience [@birch2020] contribute to moral status more than others.
 
 # Experiment 1
 
 ## Methods
 
-In order to isolate the unique effects of single behavioural and physiological features, independent of preconceptions about specific alien species or AI architectures, ndefinedwe followed @piazza2016 and desgcribed imaginary aliens on a distant planet. According to the story, scientists have discovered several alien species on the planet, which all have two eyes and hand-like limbs, and all feed on space berries that grow on the planet. The scientists sorted the alien species into 8 pairs such that within each such pair the two species were identical except for two differences. The experiment then consisted of descriptions of the 8 animal pairs, followed by qu
+In order to isolate the unique effects of single behavioural and physiological features, independent of preconceptions about specific alien species or AI architectures, we followed @piazza2016 and described imaginary aliens on a distant planet. According to the story, scientists have discovered several alien species on the planet, which all have two eyes and hand-like limbs, and all feed on space berries that grow on the planet. The scientists sorted the alien species into 8 pairs such that within each pair the two species were identical except for two differences. The experiment then consisted of descriptions of the 8 alien pairs, followed by questions. For each pair, participants were asked to describe in their own words the main difference between the two alien species. This allowed us to monitor the clarity of the descriptions and participants' attention. Then, participants were told that a fire started on the planet, and that two groups of aliens were caught in the fire, one of each species. We asked the participants which group they would rather save, assuming that the other group will die in the fire [@wilks2021]. Lastly, participants were asked to use two sliders to indicate the extent to which they thought each species was conscious. Crucially, consciousness was intentionally not defined to participants at any point, making their consciousness ratings reflective of their own interpretation of this term as they use it in their language, rather than based on a prescribed definition. 
 
-For each pair, participants were asked to describe in their own words the main difference between the two alien species. This allowed us
+As a fine-grained measure of moral status, we sought to extract a *conversion rate* for each dimension: how many creatures who lack a certain feature (feature-negative) would the average participant be willing to sacrifice in order to save 10 creatures who share the said feature (feature-positive)? Numbers higher than 10 indicate that the feature is perceived as morally significant. To this end, we followed a between-subject staircasing procedure [@sanborn2010]. This method, also termed Markov Chain Monte Carlo with People, has the potential to uncover mental representations (here, a conversion rate of moral status) without requiring participants to reflect on these representations (for example, by reporting the conversion rate they believe they would use). The number of aliens in the feature-positive group (see below) was always 10. We determined the number of aliens in the feature-negative group based on the moral decisions of previous participants. Specifically, 5 chains of 10 participants completed the experiment. Within each chain, the first participant decided between two groups of 10 aliens for all dimensions. In case the participant decided to save the feature-positive group, the number of feature-negative aliens was increased by 1 for the next participant in the chain. In case they decided to save the feature-negative group, the number of feature-negative aliens was decreased by 1 for the next participants in the chain. The same rule was then followed for all 10 participants in the chain.
 
-eewilks2021]. Lastly, participants were asked to use two sliders to indicate the extent to which they thought each species was conscious.
+Within each pair, the aliens varied along one of the following dimensions of interest: phenomenal richness, evaluative richness, unity, temporality, selfhood, size, physical resemblance to humans in appearance, and biological resemblance to humans (see Fig. \@ref(fig:design), left panel). The first five dimensions are based on a taxonomy of animal consciousness, described in @birch2020, and the last three describe physical, rather than mental, dimensions. The *feature-positive* species had more of the mental capacity of interest, or resembled humans more, compared with the *feature-negative* species (the two species were given one-syllable gibberish names, fully counterbalanced across participants). Each dimension was presented as two scientific findings (accompanied by cartoon figures of the experimental design), followed by their interpretation by the scientists. Below we describe the 8 dimensions and their experimental operationalizations, based on animal studies. The full descriptions as presented to our subjects are available in the Supplementary Materials.
 
-For the fire dilemma, the number of aliens in the feature-positive group (see below) was always 10. We determined the number of aliens in the feature-negative group based on the moral decisions of previous participants, following a Markov Chain Monte Carlo with People procedure [@sanborn2010]. Specifically, 5 chains of 10 participants completed the experiment. Within each chain, the first participant decided between two groups of 10 aliens for all dimensions. In case the participant decided to save the feature-positive group, the number of feature-negative aliens was increased by 1 for the next participant in the chain. In case they decided to save the feature-negative group, the number of feature-negative aliens was decreased by 1 for the next participants in the chain. The same rule was then followed for all 10 participants in the chain.
-
-Within each pair, the aliens varied along one of the following dimensions of interest: phenomenal richness, evaluative richness, unity, temporality, selfhood, size, physical resemblance to humans in appearance, and biological resemblance to humans (see Fig. \@ref(fig:design), left panel). The first 5 dimensions are based on a taxonomy of animal consciousness, described in @birch2020. The *feature-positive* species had more of the mental capacity of interest, or resembled humans more, compared with the *feature-negative* species. Each dimension was presented as two scientific findings, followed by their interpretation by the scientists, and was accompanied by cartoon figures of the experimental design. The findings and their interpretations were based on real animal studies. Alien species were given one-syllable gibberish names, fully counterbalanced across participants. Below we describe the 8 dimensions and their experimental operationzaliations, based on animal studies. The full descriptions as presented to our subjects are available at [github.com/matanmazor/dimensions_of_moral_status](https://github.com/matanmazor/dimensions_of_moral_status).
-
-1.  *Phenomenal Richness:* Phenomenal richness is roughly defined as the 'level of detail with which [animals] consciously perceive aspects of their environment' [@birch2020]. Phenomenal richness can vary between different sensory modalities, but for our study we focused on phenomenal richness in visual experience. While both alien species could see things and learn simple rules, only the feature-positive aliens could "tell the difference between very similar objects (for example, very similar shades of red)" [*fine-grained discrimination learning,* @pearce2008]. In addition, only feature-positive aliens could learn to associate between a light and a treat even when the treat is given as long as one second after the light (as opposed to only when the treat is given immediately) [*trace-conditioning*, @clark2002].
+1.  *Phenomenal Richness:* Phenomenal richness is roughly defined as the 'level of detail with which [animals] consciously perceive aspects of their environment' [@birch2020]. Phenomenal richness can vary between different sensory modalities, but for our study we focused on phenomenal richness in visual experience. While both alien species could see things and learn simple rules, only the feature-positive aliens could "tell the difference between very similar objects (for example, very similar shades of red)" [*fine-grained discrimination learning,* @pearce2008]. In addition, only feature-positive aliens could learn to associate a light and a treat even when the treat is given as long as one second after the light (as opposed to only when the treat is given immediately) [*trace-conditioning*, @clark2002].
 
 2.  *Evaluative Richness:* Evaluative richness is to valence what phenomenal richness is to sense data. It is roughly defined as the ability to evaluate small changes in valence and to engage in complex affect-based decision-making [@birch2020]. While both alien species had good and bad moods, liked sweet berries and disliked the cold, only feature-positive aliens had a tendency to look away from angry faces when in a bad mood [*affective bias*, @reimert2017], and tended to sustain uncomfortably cold tempertaures for sweeter berries [*motivational trade-off*, @balasko1998].
 
 3.  *Unity:* Unity is roughly defined as having a "single, unified perspective as opposed to multiple perspectives" [@birch2020]. Only feature-positive aliens could recognize a fruit by touch alone after having seen it, without ever touching it before [*crossmodal integration,* @narins2005]. Also, only feature-positive aliens could generalise a trained association from their trained left eye to the untrained right eye [*interoccular transfer*, @ortega2008].
 
-4.  *Temporality:* Temporality is roughly defined as having an integrated stream of experience, as opposed to "a staccato series of fragmented experiences" [@birch2020]. Temporality can be defined over short and long time scales. Here we focused on future planning over longer time scales (days). We described two future-planning paradigms: only feature-positive aliens chose to keep a tool that would help them to solve a problem at a later time [@kabadayi2017], and preferred to wait for unripe fruit to ripen before eating them [@hillemann2014].
+4.  *Temporality:* Temporality is roughly defined as having an integrated stream of experience, as opposed to "a staccato series of fragmented experiences" [@birch2020]. Temporality can be defined over short and long time scales — both suggested to constitute a dimension of animal consciousness [@birch2020]. Here we focused on future planning over longer time scales (days). We described two future-planning paradigms: only feature-positive aliens chose to keep a tool that would help them to solve a problem at a later time [@kabadayi2017], and preferred to wait for unripe fruit to ripen before eating them [@hillemann2014].
 
-5.  *Selfhood:* Selfhood is "the conscious awareness of oneself as distinct from the world outside" [@birch2020]. While both alien species aliens liked to keep themselves clean, only the feature-positive group would act to remove a fleck of dirt on their forehead if they see it in the mirror [*mirror self-recognition*, @gallup1970]. Also, while both alien species sometimes stole food from their neighbours, only the feature-positive aliens attempted to hide themselves when caught [*experience projection*, @dewaal1986].
+5.  *Selfhood:* Selfhood can be defined in many ways, but here we follow @birch2020, and define it as "the conscious awareness of oneself as distinct from the world outside". While both alien species liked to keep themselves clean, only the feature-positive group would act to remove a fleck of dirt on their forehead if they see it in the mirror [*mirror self-recognition*, @gallup1970]. Also, while both alien species sometimes stole food from their neighbours, only the feature-positive aliens attempted to hide themselves when caught [*experience projection*, @dewaal1986; -@de1992intentional]. This second measure draws on a literature linking selfhood and the capacity to deceive [@mitchell1986framework; @de1992intentional], and to the act of hiding in embarrassment or shame [@lewis1989self; @lewis2008self; @rochat2024developmental] though see Discussion regarding possible effects of morally impermissible behaviour on perceived moral status.
 
 6.  *Size:* Feature-positive aliens were described as having average weight and height of 45kg and 120cm, while feature-negative aliens had average weight and height of 1 gram and 1 cm.
 
@@ -101,14 +96,15 @@ Within each pair, the aliens varied along one of the following dimensions of int
 
 8.  *Biological resemblance to humans:* Feature-positive aliens were described as having red blood, and DNA that is composed of the same four bases as human DNA. Feature-negative aliens had yellow blood, and DNA that is composed of entirely different bases.
 
-```{r design, echo=FALSE, fig.cap="Manipulated dimensions. In Exp. 1, we manipulated eight dimensions: five psychological and five physical. In Exp. 2 and 3, we focused on a subset of four dimensions: phenomenal richness in vision, selhood, physical resemblance to humans, and biological resemblance to humans. Each dimension was broken down into two scientific observations."}
+```{r design, echo=FALSE, fig.cap="Manipulated dimensions. In Exp. 1, we manipulated eight dimensions: five psychological and five physical. In Exp. 2 and 3, we focused on a subset of four dimensions: phenomenal richness in vision, selhood, physical resemblance to humans, and biological resemblance to humans, and separated each dimension into two scientific observations."}
 knitr::include_graphics("figs/design.png")
 ```
 
 ## Results
 
 ```{r load_and_format, echo=FALSE, cache=TRUE, results='hide'}
-# source('../analysis/loadAndOrganiseData.R')
+# Preprocess the raw (pseudonymised) JATOS exports into experiments/Exp*/data/all_data.csv
+source('../analysis/loadAndOrganiseData.R')
 
 exp1_df = read.csv('../experiments/Exp1/data/all_data.csv')
 exp2_df = read.csv('../experiments/Exp2/data/all_data.csv')
@@ -117,7 +113,7 @@ exp3_df = read.csv('../experiments/Exp3/data/all_data.csv')
 
 ```
 
-The research complied with all relevant ethical regulations and was approved by the Research Ethics Committee of University College London (study ID number 1260/003). Participants were recruited via Prolific and gave informed consent prior to their participation. They were selected based on their acceptance rate (\>95%) and for being native English speakers. A total of 50 participants took part in Exp. 1, in 5 chains of 10 participants each. Participants provided meaningful descriptions of the different dimensions. All recorded responses, including verbal descriptions, are openly available on [github.com/matanmazor/dimensions_of_moral_status](https://github.com/matanmazor/dimensions_of_moral_status). This first experiment was not pre-registered.
+The research complied with all relevant ethical regulations and was approved by the Research Ethics Committee of University College London (study ID number 1260/003). Participants were recruited via Prolific and gave informed consent prior to their participation. They were selected based on their acceptance rate (\>95%) and for being native English speakers. A total of 50 participants took part in Exp. 1, in 5 chains of 10 participants each. The number of participants in all reported experiments was decided based on our available budget. Participants provided meaningful descriptions of the different dimensions. All recorded responses, including verbal descriptions, are openly available on [github.com/matanmazor/dimensions_of_moral_status](https://github.com/matanmazor/dimensions_of_moral_status). This first experiment was not pre-registered.
 
 ### Consciousness ratings
 
@@ -146,32 +142,10 @@ exp1.main_diff <- exp1.long_df %>%
 
 ```
 
-Participants rated the consciousness level of the different alien species on a scale of 1 to 100. Overall, consciousness ratings were high, with a distinctive peak at the maximum rating of 100 (mean rating = `r printnum(exp1.long_df$consc%>%mean())`). Feature-positive species were perceived as substantially more conscious than feature-negative species (`r apa_print(exp1.main_diff$global%>%t.test())$full_result`; see Fig. \@ref(fig:consc1)). This difference in consciousness ratings was significant for the dimensions phenomenal richness (`r apa_print(exp1.main_diff$pRichness%>%t.test())$full_result`), unity (`r apa_print(exp1.main_diff$unity%>%t.test())$full_result`), temporality (`r apa_print(exp1.main_diff$time%>%t.test())$full_result`), and selfhood (`r apa_print(exp1.main_diff$self%>%t.test())$full_result`). Interestingly, perceived consciousness was also higher for aliens that are more biologically similar to humans (`r apa_print(exp1.main_diff$biology%>%t.test())$full_result`). These effects survived a Bonferroni correction across the 8 comparisons. The effects for evaluative richness and size on consciousness ratings were significant but did not survive correction for multiple comparisons.
+Participants rated the consciousness level of the different alien species on a scale of 1 to 100. Overall, consciousness ratings were high, with a distinctive peak at the maximum rating of 100 (mean rating = `r printnum(exp1.long_df$consc%>%mean())`). Feature-positive species were perceived as substantially more conscious than feature-negative species (`r apa_print(exp1.main_diff$global%>%t.test())$full_result`; see Fig. \@ref(fig:consc1)). This difference in consciousness ratings was significant for the dimensions phenomenal richness (`r apa_print(exp1.main_diff$pRichness%>%t.test())$full_result`), unity (`r apa_print(exp1.main_diff$unity%>%t.test())$full_result`), temporality (`r apa_print(exp1.main_diff$time%>%t.test())$full_result`), and selfhood (`r apa_print(exp1.main_diff$self%>%t.test())$full_result`). Perceived consciousness was also higher for aliens that are more biologically similar to humans (`r apa_print(exp1.main_diff$biology%>%t.test())$full_result`). These effects survived a Bonferroni correction across the 8 comparisons. The effects for evaluative richness and size on consciousness ratings were significant but did not survive correction for multiple comparisons.
 
-```{r consc1, echo=FALSE, cache=TRUE, fig.cap="Mean consciousness ratings in Exp. 1. The feature-positive and feature-negative aliens are presented in grey and white, respectively. Error bars represent the standard error of the mean. Starts represent statistical significance after a Bonferroni correction for multiple comparisons. p<0.01: &ast;&ast;, p<0.001: &ast;&ast;&ast;"}
-exp1.long_df <- exp1_df %>%
-  dplyr::select('chain_number',
-         'participant_number',
-         'subj_id',
-         'dimension',
-         'mwj',
-         'conscPos',
-         'conscNeg') %>%
-  gather(species, consc, 6:7) %>%
-  mutate(species=substr(species,6,9)) %>%
-  mutate(species=factor(species, levels=c('Neg','Pos')));
-
-# main difference in consciousness ratings between positive and negative aliens
-exp1.main_diff <- exp1.long_df %>% 
-  mutate(subj_id=participant_number+chain_number*100) %>%
-  group_by(subj_id, dimension) %>%
-  summarise(diff=consc[species=='Pos']-consc[species=='Neg']) %>% 
-  dplyr::select(subj_id,dimension,diff) %>%
-  spread(dimension,diff) %>%
-  mutate(global=mean(appearance:unity))
-
-knitr::include_graphics("figs/consc1.png")
-
+```{r consc1, fig.width=10, fig.height=4.5, fig.cap="Mean consciousness ratings in Exp. 1. The feature-positive and feature-negative aliens are presented in grey and white, respectively. Error bars represent the standard error of the mean. Stars represent statistical significance after a Bonferroni correction for multiple comparisons. p<0.01: &ast;&ast;, p<0.001: &ast;&ast;&ast;"}
+fig_consc1(exp1.long_df, exp1.main_diff)
 ```
 
 ### Moral judgments
@@ -200,7 +174,7 @@ exp1.mwj_zeroth_participant <- exp1.mwj_df %>%
     numNegPost = 10)
 
 
-exp1.mwj_df <- bind_rows(exp1.mwj_df, exp1.mwj_zeroth_participant);
+exp1.mwj_df <- bind_rows(exp1.mwj_df %>%mutate(subj_id=participant_number), exp1.mwj_zeroth_participant);
 
 # average N- at the end of the chain
 exp1.end_of_chain <- exp1.mwj_df %>%
@@ -210,52 +184,33 @@ exp1.end_of_chain <- exp1.mwj_df %>%
   spread(dimension,numNegPost)
 ```
 
-For each dimension, participants decided whether they would rather save aliens from the feature-negative or the feature-positive species. The number of feature-positive aliens ($N^+$) was always set to 10, and the number of feature-negative aliens ($N^-$) followed a staircase procedure determined by the moral judgments of previous participants -- decreasing after decisions to save the feature-negative aliens, and increasing following decisions to save the feature-positive aliens (see Fig. \@ref(fig:exp1)A). We ran 5 short (10 participant) chains in an attempt to validate our method and establish a directional effect for our dimensions of interest. The chains are unlikely to have converged after 10 participants, so final numbers should not be interpreted as reflecting a true 'conversion rate' between feature-positive and feature-negative aliens.
+For each dimension, participants decided whether they would rather save aliens from the feature-negative or the feature-positive species. The number of feature-positive aliens ($N^+$) was always set to 10, and the number of feature-negative aliens ($N^-$) followed a staircase procedure determined by the moral judgments of previous participants — decreasing after decisions to save the feature-negative aliens, and increasing following decisions to save the feature-positive aliens (see Fig. \@ref(fig:exp1)A). We ran 5 short (10 participant) chains in an attempt to establish a directional effect for our dimensions of interest. The chains are unlikely to have converged after 10 participants, so final numbers should not be interpreted as reflecting a true 'conversion rate' between feature-positive and feature-negative aliens.
 
-```{r exp1, echo=FALSE, cache=TRUE, fig.cap="Exp. 1: results. A: the between-subject staircase procedure. Each circle represents one participant. The number of feature-negative aliens increased following decisions to save the feature-positive group, and decreased following decisions to save the feature-negative group. B: the number of feature-negative aliens in the five chains, for each of the eight dimensions. C: mean number of feature-negative aliens at the end of the chain, plotted against the difference in consciousness ratings per individual dimensions. "}
 
-knitr::include_graphics("figs/exp1_results.png")
-
+```{r mwj_simulation}
+# Null model for hypothesis testing: a cohort of participants that saves the
+# larger group on 80% of trials and chooses randomly on the remaining 20%.
+# For each simulation, we take the mean N- after the 10th participant across 5 chains.
+set.seed(1)
+n_simulations <- 100000
+simulate_chain_end <- function() {
+  numNeg <- 10
+  for (i_s in 1:10) {
+    if (rbinom(1, 1, 0.8) && numNeg != 10) {
+      numNeg <- numNeg + ifelse(numNeg < 10, 1, -1)
+    } else {
+      numNeg <- numNeg + sample(c(-1, 1), 1)
+    }
+  }
+  numNeg
+}
+null <- replicate(n_simulations, mean(replicate(5, simulate_chain_end())))
+two_sided_null <- abs(null - 10)
 ```
 
-```{r mwj_simulation, echo=FALSE, cache=TRUE}
+We focused on the average value of $N^-$ at the end of the chain. Once converged, $N^−$ denotes the number of feature-negative aliens which participants consider equally deserving of saving as 10 feature-positive aliens. $N^-$ was equal or higher than 10 for all dimensions (see Fig. \@ref(fig:exp1)B). Specifically, it was `r printnum(exp1.end_of_chain$pRichness)` for phenomenal richness, `r printnum(exp1.end_of_chain$eRichness)` for evaluative richness, `r printnum(exp1.end_of_chain$time)` for temporality and `r printnum(exp1.end_of_chain$unity)` for unity. Paralleling the effect of biological resemblance to humans on consciousness, aliens that were biologically similar to humans were also more likely to be saved from the fire ($N^-$=`r printnum(exp1.end_of_chain$biology)`).
 
-# simulating a null model for hypothesis testing.
-
-# null = c();
-# for (simulation in seq(1,100000)) {
-#   numNeg_vec = c();
-#   for (chain in seq(1,5)) {
-#     numNeg=10
-#     for (i_s in seq(1,10)) {
-#       if (rbinom(1,1,0.8)) {
-#         if (numNeg<10) {
-#           numNeg=numNeg+1
-#         } else if (numNeg>10) {
-#           numNeg=numNeg-1
-#         } else {
-#           numNeg=numNeg+sample(c(-1,1),1);
-#         }
-#       } else{
-#         numNeg=numNeg+sample(c(-1,1),1);
-#       }
-#     }
-#     numNeg_vec = append(numNeg_vec,numNeg);
-#   }
-#   mean_numNeg = mean(numNeg_vec);
-#   null = append(null,mean_numNeg);
-# };
-# 
-# save('null',file='../analysis/exp1_null.RData')
-load('../analysis/exp1_null.RData')
-two_sided_null = abs(null-10)
-
-
-```
-
-We focused on the average value of $N^-$ at the end of the chain. This value was equal or higher than 10 for all dimensions (see Fig. \@ref(fig:exp1)B). Specifically, it was `r printnum(exp1.end_of_chain$pRichness)` for phenomenal richness, `r printnum(exp1.end_of_chain$eRichness)` for evaluative richness, `r printnum(exp1.end_of_chain$time)` for temporality and `r printnum(exp1.end_of_chain$time)` for unity. Paralleling the effect of biological resemblance to humans on consciousness, aliens that were biologically similar to humans were also more likely to be saved from the fire ($N^-$=`r printnum(exp1.end_of_chain$biology)`).
-
-If our participants were only considering the number of aliens in each group, without any consistent effect of the manipulated dimensions, we would expect $N^-$ to be exactly 10 by the 10th participant. This was the case in four out of five chains for the appearance and size dimensions. As a more conservative null model, we simulated data from a cohort of participants that choose to save the larger group of aliens on 80% of the trials, and choose randomly on the remaining 20%. The average $N^-$ for the last participant exceeded 11 (or went below 9) only on `r sum(two_sided_null>1)` of 10,000 simulations, and never exceeded 12. Hence, we find strong evidence against this conservative null-effect model for all 5 dimensions of consciousness, as well as for biological resemblance to humans, but not for size and appearance. In the last section of our analysis, we asked whether beliefs about consciousness systematically covary with biases in moral decision making.
+If our participants were only considering the number of aliens in each group, without any consistent effect of the manipulated dimensions, we would expect $N^-$ to be exactly 10 by the 10th participant. This was the case in four out of five chains for the appearance and size dimensions. As a more conservative null model, we simulated data from a cohort of participants that choose to save the larger group of aliens on 80% of the trials, and choose randomly on the remaining 20%. The average $N^-$ for the last participant exceeded 11 (or went below 9) only on `r sum(two_sided_null>1)` of `r format(n_simulations, big.mark=',', scientific=FALSE)` simulations, and `r ifelse(max(null) <= 12, 'never exceeded 12', paste('reached a maximum of', max(null)))`. Hence, we find strong evidence against this conservative null-effect model for all 5 dimensions of consciousness, as well as for biological resemblance to humans, but not for size and appearance. This implies that participants' decisions of whom to save were significantly affected by descriptions of behavioural and biological attributes. We next asked whether these biases in moral decision making systematically covaried with beliefs about consciousness.
 
 ### The relation between moral judgments and consciousness ratings
 
@@ -266,17 +221,21 @@ exp1.relation_df <- exp1.mwj_df %>%
             numNeg=mean(numNegPost[participant_number==10]))
 ```
 
-So far we have shown that in our data, the perceived consciousness of imaginary aliens was informed by descriptions of behaviours which are interpreted in the scientific literature on animal consciousness as signs of phenomenal richness, evaluative richness, unity, temporality, and selfhood [@birch2020], as well as by beliefs about their biological resemblance to humans. We also showed that the same factors contributed to moral judgments about these imaginary aliens. Our experimental design was not optimized to test for a causal link between these two findings, but it did allow us to quantify the extent to which variability in beliefs about consciousness explains variability in judgments of moral status.
+```{r exp1, fig.width=10, fig.height=10, fig.cap="Exp. 1: results. A: the between-subject staircase procedure. Each circle represents one participant. The number of feature-negative aliens increased following decisions to save the feature-positive group, and decreased following decisions to save the feature-negative group. B: the number of feature-negative aliens in the five chains, for each of the eight dimensions. C: mean number of feature-negative aliens at the end of the chain, plotted against the difference in consciousness ratings between feature-positive and feature-negative aliens per individual dimensions. "}
+fig_exp1(exp1.mwj_df, exp1.end_of_chain, exp1.relation_df, two_sided_null)
+```
 
-Across dimensions, high values of $N^-$ were associated with a more pronounced difference between consciousness ratings for the feature-positive and feature-negative alien species (see Fig. \@ref(fig:exp1)C). One exception was selfhood, scoring highest in consciousness ratings (with a mean difference of `r printnum(exp1.relation_df[exp1.relation_df$dimension=='self','consc_diff'])` between feature-positive and feature-negative aliens), but having only moderate effects on moral status judgments ($N^-$=`r exp1.relation_df[exp1.relation_df$dimension=='self','numNeg']`). Indeed, the effect on perceived consciousness correlated with $N^-$ only when excluding the selfhood dimension (`r apa_print(cor.test(exp1.relation_df%>%filter(dimension!='self')%>%pull(consc_diff),exp1.relation_df%>%filter(dimension!='self')%>%pull(numNeg)))$full_result`), but not when including it (`r apa_print(cor.test(exp1.relation_df%>%pull(consc_diff),exp1.relation_df%>%pull(numNeg)))$full_result`). In Experiment 2 and 3 we look closer at the two operationalizations of selfhood in our study, mirror self recognition and a tedency to hide after a shameful act, and ask whether this mismatch between consciousness ratings and moral worth judgments is common to both.
+We show above that the perceived consciousness of imaginary aliens was informed by descriptions of behaviours which are interpreted in the scientific literature on animal consciousness as signs of phenomenal richness, evaluative richness, unity, temporality, and selfhood [@birch2020], as well as by beliefs about their biological resemblance to humans. We also showed that these same factors contributed to moral judgments about these imaginary aliens. Our experimental design was not optimized to test for a causal link between these two findings, but it did allow us to quantify the extent to which variability in beliefs about consciousness explains variability in judgments of moral status.
+
+Across dimensions, participants' ascriptions of moral status (high values of $N^-$) were associated with a more pronounced difference between consciousness ratings for the feature-positive and feature-negative alien species (see Fig. \@ref(fig:exp1)C). One notable exception was selfhood, which scored highest in consciousness ratings (with a mean difference of `r printnum(exp1.relation_df[exp1.relation_df$dimension=='self','consc_diff'])` between feature-positive and feature-negative aliens), but exerted only moderate effects on moral status judgments ($N^-$=`r exp1.relation_df[exp1.relation_df$dimension=='self','numNeg']`). Indeed, the effect on perceived consciousness correlated with $N^-$ only when excluding the selfhood dimension (`r apa_print(cor.test(exp1.relation_df%>%filter(dimension!='self')%>%pull(consc_diff),exp1.relation_df%>%filter(dimension!='self')%>%pull(numNeg)))$full_result`), but not when including it (`r apa_print(cor.test(exp1.relation_df%>%pull(consc_diff),exp1.relation_df%>%pull(numNeg)))$full_result`). This is surprising in light of philosophical traditions, such as Kantian ethics, that associate moral status with selfhood and self-awareness [@kant1785; @quinn1984; @mcmahan2002; @tooley1972]. In light of this unexpected result, in Experiments 2 and 3 we specifically examine the two operationalizations of selfhood in our study (mirror self-recognition and a tendency to hide after a shameful act), and ask whether this dissociation between consciousness ratings and moral worth judgments is common to both.
 
 # Experiment 2
 
-In Experiment 1, we found that short descriptions of scientific findings affected participants' attribution of consciousness to imaginary aliens as well as the value they attached to their lives. We also found evidence for a relationship between these two effects, reflected in the alignment of consciousness ratings and moral status judgments across subjects and dimensions. One exception to this alignment was the selfhood dimension, where a strong effect on the attribution of consciousness did not translate to a strong effect on moral status judgments. Finally, while size and physical appearance had no effect on the attribution of consciousness and moral status judgments, biological resemblance to humans had strong effects on both. In Experiment 2, we zero in on these effects and focus on the dimensions of selfhood, biological resemblance to humans, phenomenal richness, and physical resemblance to humans in appearance (see Fig. \@ref(fig:design), right panel).
+In Experiment 1, we found that short descriptions of hypothetical scientific findings informed participants' attributions of consciousness to imaginary aliens as well as the value they attached to their lives. We also found evidence for a relationship between these two effects, reflected in the alignment of consciousness ratings and moral status judgments across subjects and dimensions. One exception to this alignment was the selfhood dimension, where a strong effect on the attribution of consciousness did not translate to a strong effect on moral status judgments. Finally, while size and physical appearance had no effect on the attribution of consciousness and moral status judgments, biological resemblance to humans had strong effects on both. In Experiment 2, we zero in on these effects and focus on the dimensions of selfhood, biological resemblance to humans, phenomenal richness, and physical resemblance to humans in appearance (see Fig. \@ref(fig:design), right panel).
 
 ## Methods
 
-Experiment 2 followed a similar procedure to Experiment 1, with the following changes. First, each alien pair corresponded to a single scientific observation: mirror self-recognition [@gallup1970], experience projection (hiding) [@dewaal1986], blood color, DNA building blocks, discrimination learning [@pearce2008], trace conditioning [@clark2002], eye position (vertical or horizontal configuration) and number of limbs (2 or 5). Second, participants were not given information about the way scientists interpreted the findings. Third, to simplify and shorten the experiment, we simplified some of the descriptions, and omitted all figures. Finally, in order to allow the MCMC chains to converge, we ran two longer chains of around 100 participants each. Experiment 2 was not pre-registered.
+Experiment 2 followed a similar procedure to Experiment 1, with the following changes. First, each alien pair corresponded to a single scientific observation: mirror self-recognition [@gallup1970], experience projection (hiding) [@dewaal1986], blood color, DNA building blocks, discrimination learning [@pearce2008], trace conditioning [@clark2002], eye position (vertical or horizontal configuration) and number of limbs (2 or 5; see Supplementary Materials for full description). This way, single dimensions of consciousness now mapped to two alien pairs, each corresponding to one scientific observation. Second, participants were not given information about the way scientists interpreted the findings. Third, to simplify and shorten the experiment, we simplified some of the descriptions, and omitted all figures. Finally, in order to allow the MCMC chains to converge, we ran two longer chains of around 100 participants each. Experiment 2 was not pre-registered.
 
 ## Results
 
@@ -318,11 +277,6 @@ exp2.main_diff <- exp2.long_df %>%
 
 Participants reported the degree to which they believed the different alien species were conscious, on a scale of 1 to 100. Similar to Exp. 1, consciousness ratings were high, with a distinctive peak at the maximum rating of 100 (mean rating = `r printnum(exp2.long_df$consc%>%mean())`; see Fig. \@ref(fig:exp2)A). Feature-positive species were perceived as substantially more conscious than feature-negative species (`r apa_print(t.test(exp2.main_diff$global))$full_result`). This difference in consciousness ratings was significant for all features (corrected for multiple comparisons) except for the number of limbs. Notably, eye configuration, blood colour, and the composition of DNA molecules, all affected the perceived consciousness of aliens.
 
-```{r exp2, echo=FALSE, cache=TRUE, fig.cap="Exp. 2: results. A: mean consciousness rating per alien species. B: histograms of N- values across the two chains, excluding the first 10 steps. C: mean number of feature-negative aliens at the end of the chain, plotted against the difference in consciousness ratings per individual dimensions. Self-awareness items are marked in red."}
-
-knitr::include_graphics("figs/exp2_results.png")
-
-```
 
 ### Moral judgments
 
@@ -354,11 +308,11 @@ exp2.end_of_chain <- exp2.mwj_df %>%
   spread(dimension,numNeg)
 ```
 
-Similar to experiment 1, participants decided whether they would rather save aliens from the feature-negative or the feature-positive species. Here also, the number of feature-positive aliens ($N^+$) was always set to 10, and the number of feature-negative aliens ($N^-$) followed the moral judgments of previous participants. Longer chains allowed us to estimate the conversion rate between feature-positive and feature-negative aliens for each of our eight features. We discarded the first 10 $N^-$ values as a burn-in period, and took the mean of the remaining values as our estimate for $N^-$. Generally, we observed high levels of agreement between the two chains (see Fig. \@ref(fig:exp2)B). One exception was mirror recognition, with mean $N^-$ of `r printnum(exp2.end_of_chain_by_chain$mirror[1])` and `r printnum(exp2.end_of_chain_by_chain$mirror[2])` for chains number 1 and 2.
+Similar to experiment 1, participants decided whether they would rather save aliens from the feature-negative or the feature-positive species. Here also, the number of feature-positive aliens ($N^+$) was always set to 10, and the number of feature-negative aliens ($N^-$) followed the moral judgments of previous participants. Longer chains allowed us to estimate the conversion rate between feature-positive and feature-negative aliens for each of our eight features. We discarded the first 10 $N^-$ values as a "burn-in" period  — the initial steps of the chain, which are predominantly determined by the choice of the starting point [@kruschke2014doing, @sanborn2010] —  and took the mean of the remaining values as our estimate for $N^-$. Visual observation revealed good agreement between the two chains (see Fig. \@ref(fig:exp2)B). One exception was mirror recognition, with mean $N^-$ of `r printnum(exp2.end_of_chain_by_chain$mirror[1])` and `r printnum(exp2.end_of_chain_by_chain$mirror[2])` for chains number 1 and 2. Given the much shorter chains than those used in MCMC for Bayesian analysis, it should be unsurprising that a statistical test of convergence [$\hat{R}<1.1$\; @gelman1992inference] revealed that some $N^{-}$ values did not converge by the end of the burn-in period (see Supplementary materials for full test results). Still, we take the similarity between the means across chains and experiments as a sign that our estimate of the mean $N^{-}$ is reasonably reliable.
 
-In line with the results from Experiment 1, $N^-$ was highest for discrimination learning (`r printnum(exp2.end_of_chain$discrimination)`) and trace conditioning (`r printnum(exp2.end_of_chain$trace)`), both operationalisations of the phenomenal richness dimension from Exp. 1. In other words, participants valued the lives of aliens who showed signs of visual phenomenal richness about 1.5 more than the lives of aliens who did not show these signs. This is particularly striking for discrimination learning, where this difference in moral status was driven by the subtle fact that feature-positive, but not feature-negative aliens could "tell the difference between very similar objects (for example, very similar shades of red)".
+In line with the results from Experiment 1, $N^-$ was highest for discrimination learning (`r printnum(exp2.end_of_chain$discrimination)`) and trace conditioning (`r printnum(exp2.end_of_chain$trace)`), both operationalizations of the phenomenal richness dimension from Exp. 1. In other words, participants valued the lives of aliens who showed signs of visual phenomenal richness about 1.5 times more than the lives of aliens who did not show these signs. This is particularly striking for discrimination learning, where this difference in moral status was driven by the subtle fact that feature-positive, but not feature-negative aliens could "tell the difference between very similar objects (for example, very similar shades of red)".
 
-Next, mirror self-recognition had moral value ($N^-=$ `r printnum(exp2.end_of_chain$mirror)`, but see above comment about convergence), whereas the tendency to hide after a shameful act (stealing from others), also typically taken as a sign of self-awareness, had a neutral moral value ($N^-=$ `r printnum(exp2.end_of_chain$deception)`). This was the case even though participants saw it as a reliable sign of consciousness (mean difference in consciousness ratings for hiders and non-hiders: `r apa_print(t.test(exp2.main_diff$deception))$estimate`). Participants also attributed greater value to the lives of aliens whose DNA was composed of the same DNA bases as human DNA ($N^-=$ `r printnum(exp2.end_of_chain$DNA)`). Finally, eye configuration ($N^-=$ `r printnum(exp2.end_of_chain$eyes)`), the colour of the blood ($N^-=$ `r printnum(exp2.end_of_chain$blood)`), and the number of limbs ($N^-=$ `r printnum(exp2.end_of_chain$limbs)`), all had only small to negligible effects on moral judgments.
+Next, mirror self-recognition had moral value ($N^-=$ `r printnum(exp2.end_of_chain$mirror)`, but see above caveat about convergence), whereas the tendency to hide after a shameful act (stealing from others), also typically taken as a sign of self-awareness, had a neutral moral value ($N^-=$ `r printnum(exp2.end_of_chain$deception)`). This was the case even though participants saw it as a reliable sign of consciousness (mean difference in consciousness ratings for hiders and non-hiders: `r apa_print(t.test(exp2.main_diff$deception))$estimate`). Participants also attributed greater value to the lives of aliens whose DNA was composed of the same DNA bases as human DNA ($N^-=$ `r printnum(exp2.end_of_chain$DNA)`). Finally, eye configuration ($N^-=$ `r printnum(exp2.end_of_chain$eyes)`), the colour of the blood ($N^-=$ `r printnum(exp2.end_of_chain$blood)`), and the number of limbs ($N^-=$ `r printnum(exp2.end_of_chain$limbs)`), all had only small to negligible effects on moral judgments.
 
 ```{r relation2, echo=FALSE, cache=TRUE}
 exp2.relation_df <- exp2.mwj_df %>% 
@@ -367,17 +321,21 @@ exp2.relation_df <- exp2.mwj_df %>%
             numNeg=mean(numNegPost[participant_number>10]))
 ```
 
+```{r exp2, fig.width=10, fig.height=11, fig.cap="Exp. 2: results. A: mean consciousness rating per alien species. B: histograms of N- values across the two chains (presented in cyan and pink), excluding the first 10 steps. These values represent the number of feature-negative aliens that was equal in moral weight to 10 feature-positive aliens. C: mean number of feature-negative aliens at the end of the chain, plotted against the difference in consciousness ratings per individual dimensions. Self-awareness items are marked in red."}
+fig_exp23(exp2.long_df, exp2.main_diff, exp2.mwj_df, exp2.relation_df, 10, "Exp. 2", 20)
+```
+
 ## The relation between moral judgments and consciousness ratings
 
-Consciousness ratings were strongly aligned with $N^-$ across features (see Fig. \@ref(fig:exp3)C). Similar to Experiment 1, this linear alignment was stronger when excluding the self-related mirror self-recognition and hiding after a shameful act (correlation without selfhood-related items: `r apa_print(cor.test(exp2.relation_df%>%filter(!dimension %in% c('mirror','deception'))%>%pull(consc_diff),exp2.relation_df%>%filter(!dimension %in% c('mirror','deception'))%>%pull(numNeg)))$full_result`; correlation with selfhood-related items: `r apa_print(cor.test(exp2.relation_df%>%pull(consc_diff),exp2.relation_df%>%pull(numNeg)))$full_result`).
+Consciousness ratings were strongly aligned with $N^-$ across features (see Fig. \@ref(fig:exp2)C). Similar to Experiment 1, this linear alignment was stronger when excluding the self-related mirror self-recognition and hiding after a shameful act (correlation without selfhood-related items: `r apa_print(cor.test(exp2.relation_df%>%filter(!dimension %in% c('mirror','deception'))%>%pull(consc_diff),exp2.relation_df%>%filter(!dimension %in% c('mirror','deception'))%>%pull(numNeg)))$full_result`; correlation with selfhood-related items: `r apa_print(cor.test(exp2.relation_df%>%pull(consc_diff),exp2.relation_df%>%pull(numNeg)))$full_result`).
 
 # Experiment 3
 
-Experiment 3 was designed to replicate Exp. 2 in a pre-registered sample.
+Experiment 3 was designed to replicate the results of Exp. 2 in a pre-registered sample.
 
 ## Methods
 
-A total of 390 participants took part in Exp. 3, in three chains of 130 participants. Apart from the number of participants, it was identical to Exp. 2. A pre-registration document is available at <https://doi.org/10.17605/OSF.IO/DYSQZ>.
+A total of 390 participants took part in Exp. 3, in three chains of 130 participants (30 excluded “burn-in” steps + 100 included steps). Apart from the number of participants, it was identical to Exp. 2. A pre-registration document is available at <https://doi.org/10.17605/OSF.IO/DYSQZ>.
 
 ## Results
 
@@ -412,15 +370,15 @@ exp3.main_diff <- exp3.long_df %>%
          psych=mean(c(deception,discrimination,mirror,trace)),
          phys=mean(c(DNA,blood,eyes,limbs)))
 
-```
-
-A significant difference in consciousness ratings between feature positive and feature negative aliens was observed for all alien pairs. All effects apart from the number of limbs survived a Bonferroni correction for multiple comparisons. Furthermore, an analysis of variance revealed that a difference in consciousness ratings between feature-positive and feature-negative aliens was significantly different for the 8 features of interest (`r apa_print(aov(consc~species*dimension,data=exp3.long_df)%>%summary())$statistic$species_dimension`). A post-hoc t-test confirmed that the difference in consciousness ratings was significantly higher in the four psychological items than in the physical ones (`r apa_print(t.test(exp3.main_diff$psych-exp3.main_diff$phys))$full_result`).
-
-```{r exp3, echo=FALSE, cache=TRUE, fig.cap="Exp. 3: results. A: mean consciousness rating per alien species. B: histograms of N- values across the two chains, excluding the first 30 steps. C: mean number of feature-negative aliens at the end of the chain, plotted against the difference in consciousness ratings per individual dimensions. Self-awareness items are marked in red."}
-
-knitr::include_graphics("figs/exp3_results.png")
+exp3.consc_aov <- summary(aov(consc~species*dimension,data=exp3.long_df))[[1]]
+exp3.consc_anova <- sub(', $p', paste0(', $\\mathit{MSE} = ', printnum(exp3.consc_aov['Residuals', 'Mean Sq']), '$, $p'),
+                        apa_print(aov(consc~species*dimension,data=exp3.long_df)%>%summary())$statistic$species_dimension,
+                        fixed = TRUE)
 
 ```
+
+A significant difference in consciousness ratings between feature positive and feature negative aliens was observed for all alien pairs. All effects apart from the number of limbs survived a Bonferroni correction for multiple comparisons. Furthermore, an analysis of variance revealed that a difference in consciousness ratings between feature-positive and feature-negative aliens was significantly different for the 8 features of interest (`r exp3.consc_anova`). A post-hoc t-test confirmed that the difference in consciousness ratings was significantly higher in the four psychological items than in the physical ones (`r apa_print(t.test(exp3.main_diff$psych-exp3.main_diff$phys))$full_result`).
+
 
 ```{r mwj3, echo=FALSE, cache=TRUE}
 
@@ -443,26 +401,49 @@ exp3.end_of_chain <- exp3.mwj_df %>%
   dplyr::summarise(numNeg=mean(numNegPost))%>%
   spread(dimension,numNeg)
   
-  # nonparametric test to account for autocorrelation
-  
-  proportion_higher_than_10 <- exp3.mwj_df %>%
-  filter(participant_number>30) %>%
-  mutate(higher_than_ten=ifelse(numNegPost>10,1,0)) %>%
+# t-tests against 10, using the effective sample size of the chains
+exp3.ess_tests <- exp3.mwj_df %>%
+  filter(participant_number > 30) %>%
   group_by(dimension) %>%
-  summarise(p_value=1-mean(higher_than_ten)) %>%
-  spread(dimension,p_value)
+  summarise(
+    mean_N = mean(numNegPost),
+    n_eff = effectiveSize(numNegPost),
+    se_adj = sd(numNegPost) / sqrt(effectiveSize(numNegPost)),
+    t_stat = (mean(numNegPost) - 10) / (sd(numNegPost) / sqrt(effectiveSize(numNegPost))),
+    p_value = 2 * (1 - pt(abs(t_stat), df = effectiveSize(numNegPost) - 1))
+  )
+
+
+# Thin each chain to approximately independent samples
+exp3_thinned <- exp3.mwj_df %>%
+  filter(participant_number > 30) %>%
+  group_by(dimension, chain_number) %>%
+  mutate(
+    n_total = n(),
+    n_eff = as.numeric(effectiveSize(numNegPost)),
+    thin_interval = max(1, floor(n_total / n_eff))
+  ) %>%
+  filter(row_number() %% thin_interval == 1) %>%
+  ungroup()
+
+# Standard one-way ANOVA on thinned data
+anova_result <- aov(numNegPost ~ dimension, data = exp3_thinned)
 
 ```
 
 ### Moral judgments
 
-To test for the effect of alien descriptions on moral status, we examined the distribution of $N^-$ values for each alien pair. In order not to inflate our false-positive rate due to the temporally autocorrelated structure of single chains, we revised our pre-registered plan and extracted the effective sample size using Neal's approximation [@kass1998] before running a t-test against 10. Even using this conservative method, $N^-$ values were significantly higher than 10 in all items apart from the number of limbs and experience projection (hiding).
+To test for the effect of alien descriptions on moral status, we examined the distribution of $N^-$ values for each alien pair. In order not to inflate our false-positive rate due to the temporally autocorrelated structure of single chains, we revised our pre-registered plan and extracted the effective sample size using Neal's approximation [@kass1998] before running a t-test against 10. Even using this conservative method, $N^-$ values were significantly higher than 10 for all items apart from the number of limbs and experience projection (hiding).  A one-way ANOVA on downsampled chains [we thinned each chain to approximately independent samples based on the effective sample size, @kass1998] revealed that the effect on $N^{-}$ differed significantly across dimensions (`r apa_print(anova_result)$statistic`).
 
 ```{r relation3, echo=FALSE, cache=TRUE}
 exp3.relation_df <- exp3.mwj_df %>% 
   group_by(dimension) %>%
   summarise(consc_diff=mean(consc_diff), 
             numNeg=mean(numNegPost[participant_number>30]))
+```
+
+```{r exp3, fig.width=10, fig.height=11, fig.cap="Exp. 3: results. A: mean consciousness rating per alien species. B: histograms of N- values across the three chains, excluding the first 30 steps. C: mean number of feature-negative aliens at the end of the chain, plotted against the difference in consciousness ratings per individual dimensions. Self-awareness items are marked in red."}
+fig_exp23(exp3.long_df, exp3.main_diff, exp3.mwj_df, exp3.relation_df, 30, "Exp. 3", 15)
 ```
 
 ```{r}
@@ -490,28 +471,400 @@ p_value = sum(delta<=null_dist)/length(null_dist)
 
 ### The relation between moral judgments and consciousness ratings
 
-Consciousness ratings were strongly aligned with $N^-$ across features (see Fig. 4). Similar to Experiment 1 and 2, this linear alignment held weaker for selfhood-related features: mirror self-recognition and hiding (correlation without selfhood-related items: `r apa_print(cor.test(exp3.relation_df%>%filter(!dimension %in% c('mirror','deception'))%>%pull(consc_diff),exp3.relation_df%>%filter(!dimension %in% c('mirror','deception'))%>%pull(numNeg)))$full_result`; correlation with selfhood-related items: `r apa_print(cor.test(exp3.relation_df%>%pull(consc_diff),exp3.relation_df%>%pull(numNeg)))$full_result`). In a pre-registered test, we extracted the proportion of explained variance for the linear alignment between consciousness ratings and $N^-$ values for all possible subsets of 6 items. The removal of the two self-related items, hiding and mirror self-recognition, produced the best model fit ($p$ `r print_p(p_value, add_equals=TRUE)`), confirming that these two items deviated most from the linear relationship.
+Consciousness ratings were strongly aligned with $N^-$ across features (see Fig. \@ref(fig:exp3)C). Similar to Experiments 1 and 2, this linear alignment was weaker for selfhood-related features: mirror self-recognition and hiding (correlation without selfhood-related items: `r apa_print(cor.test(exp3.relation_df%>%filter(!dimension %in% c('mirror','deception'))%>%pull(consc_diff),exp3.relation_df%>%filter(!dimension %in% c('mirror','deception'))%>%pull(numNeg)))$full_result`; correlation with selfhood-related items: `r apa_print(cor.test(exp3.relation_df%>%pull(consc_diff),exp3.relation_df%>%pull(numNeg)))$full_result`). In a pre-registered test, we extracted the proportion of explained variance for the linear alignment between consciousness ratings and $N^-$ values for all possible subsets of 6 items. The removal of the two self-related items, hiding and mirror self-recognition, produced the best model fit ($p$ `r print_p(p_value, add_equals=TRUE)`), confirming that these two items deviated most from the linear relationship.
+
+# Experiment 4
+
+Across Experiments 1-3, a surprising finding was that measures of self-awareness had strong effects on perceived consciousness, but weak effects on perceived moral status. This was in contrast to measures of perceptual abilities, which had strong effects on both. In Experiment 4, we sought to directly pit perceptual and self-recognition abilities against each other. To this end, we used comparative measures of perceived consciousness and moral status, affording a more direct reading of the relative contribution of the two dimensions.
+
+## Methods
+
+```{r exp4_load}
+exp4_raw <- read.csv('../experiments/Exp4/data/FullData.csv')
+exp4_demographics <- read.csv('../experiments/Exp4/data/demographics.csv')
+
+exp4_all <- exp4_raw %>% filter(!is.na(condition))
+exp4_failed <- exp4_all %>% filter(!comprehension_pass) %>% nrow()
+exp4_df <- exp4_all %>% filter(comprehension_pass)
+exp4_n <- exp4_df %>% count(condition) %>% deframe()
+
+exp4_ages <- exp4_demographics %>%
+  filter(subj_id %in% exp4_all$subj_id, age != 'CONSENT_REVOKED') %>%
+  pull(age) %>% as.numeric()
+
+english_speaking <- c('United Kingdom', 'Canada', 'Ireland', 'Australia', 'New Zealand', 'South Africa')
+exp4_nationality <- exp4_demographics %>%
+  filter(subj_id %in% exp4_all$subj_id, nationality != 'CONSENT_REVOKED') %>%
+  summarise(us = mean(nationality == 'United States') * 100,
+            other_english = mean(nationality %in% english_speaking) * 100)
+```
+
+`r nrow(exp4_all)` participants, recruited via Prolific.com, took part in Exp. 4 (median age=`r median(exp4_ages)`, IQR=`r IQR(exp4_ages)`). All participants had English as their first language. Our sample was predominantly from the US (`r printnum(exp4_nationality$us, digits = 1)`%) or other English–speaking countries (`r printnum(exp4_nationality$other_english, digits = 1)`%). Out of these, `r exp4_failed` failed one or more of the two comprehension checks, leaving `r nrow(exp4_df)` included participants for the main analysis.
+
+Two alien species were described, one with good perceptual ability but no mirror self-recognition, and the other capable of mirror self-recognition but with low perceptual acuity. In a between-subject design, one group of participants (N=`r exp4_n[['consciousness']]`) was asked which alien species was more conscious, and another group (N=`r exp4_n[['fire']]`) was asked which species they would rather save from a fire. We used a between-subject design in order to prevent consciousness judgments affecting later moral decisions, or vice versa. The experiment was pre-registered (<https://osf.io/u4e8f>).
+
+## Results
+
+```{r exp4_tests}
+format_prop_test <- function(pt, N) {
+  paste0(
+    "$\\hat{p} = ", apa_num(pt$estimate, gt1 = FALSE), "$, ",
+    "95\\% CI $[", apa_num(pt$conf.int[1], gt1 = FALSE), ", ",
+    apa_num(pt$conf.int[2], gt1 = FALSE), "]$, ",
+    "$\\chi^2(", pt$parameter, ", N = ", N, ") = ", apa_num(pt$statistic), "$, ",
+    "$p ", ifelse(pt$p.value < .001, "", "= "), apa_p(pt$p.value), "$")
+}
+
+exp4_counts <- exp4_df %>%
+  group_by(condition) %>%
+  summarise(NY = sum(choice == 'Species Y', na.rm = TRUE), N = sum(!is.na(choice))) %>%
+  column_to_rownames('condition')
+
+pt_consc <- prop.test(exp4_counts['consciousness', 'NY'], exp4_counts['consciousness', 'N'], p = 0.5)
+pt_fire <- prop.test(exp4_counts['fire', 'NY'], exp4_counts['fire', 'N'], p = 0.5)
+pt_interaction <- prop.test(x = exp4_counts[c('fire', 'consciousness'), 'NY'],
+                            n = exp4_counts[c('fire', 'consciousness'), 'N'])
+
+res_consc <- format_prop_test(pt_consc, exp4_counts['consciousness', 'N'])
+res_fire <- format_prop_test(pt_fire, exp4_counts['fire', 'N'])
+res_interaction <- paste0(
+  "difference 95\\% CI $[", apa_num(pt_interaction$conf.int[1], gt1 = FALSE), ", ",
+  apa_num(pt_interaction$conf.int[2], gt1 = FALSE), "]$, ",
+  "$\\chi^2(", pt_interaction$parameter, ", N = ", sum(exp4_counts$N), ") = ",
+  apa_num(pt_interaction$statistic), "$, ",
+  "$p ", ifelse(pt_interaction$p.value < .001, "", "= "), apa_p(pt_interaction$p.value), "$")
+```
+
+When asked which alien species was more conscious, `r printnum(pt_consc$estimate*100)`% of participants chose the species capable of mirror self-recognition (significantly more than 50%: `r res_consc`; pre-registered hypothesis 1). However, when asked which group of aliens they would save from the fire, only `r printnum(pt_fire$estimate*100)`% of participants chose this species (significantly lower than 50%: `r res_fire` pre-registered hypothesis 2). The difference between the two proportions was itself significant (`r res_interaction`, pre-registered-hypothesis 3).
+
+Together, in Exp. 4 we observed the same pattern as in Exp. 1-3: mirror self-recognition is perceived as a strong indicator of consciousness (stronger than perceptual acuity), but its contribution to moral status is limited (and weaker than that of perceptual acuity).
+
+```{r exp4, fig.width=5, fig.height=3.5, fig.cap="On average, participants took mirror self-recognition as a stronger marker of consciousness than perceptual discrimination (left), but it exerted a weaker influence on perceived moral status (right)."}
+fig_exp4(exp4_df)
+```
 
 # The value of human-like biology
 
-Across the three experiments, we found that biological resemblance to humans had an effect on the perceived consciousness of aliens, as well as on the moral status that participants attached to them. One possibility is that these two effects have unique causes: we attach moral significance to human-like biology independent of the effects that this has on consciousness ascriptions. But an alternative is that the two effects are causally related. For example, we may attach moral significance to human-like biology because learning that someone is biologically similar to us increases the probability that they are conscious.
+Across the experiments 1-3, we found that biological resemblance to humans had an effect on the perceived consciousness of aliens, as well as on the moral status that participants attached to them. One possibility is that these two effects have unique causes: we attach moral significance to human-like biology independent of the effects that this has on consciousness ascriptions. But an alternative is that the two effects are causally related. For example, we may attach moral significance to human-like biology because learning that someone is biologically similar to us increases the probability that they are conscious.
 
 In order to test if the two effects were related, we contrasted the difference in consciousness ratings between human-like and non-human-like aliens as a function of participants' decision in the fire dilemma. In all three experiments, we find that those participants who saved the biologically human-like group also thought they tended to be more conscious. (see Fig. \@ref(fig:biology)). In Exp. 1, participants who chose to save aliens that resembled humans in their biological makeup also saw these aliens as more conscious (`r apa_print(exp1.mwj_df %>% filter(dimension=='biology' & mwj=='pos')%>%pull(consc_diff)%>%t.test())$statistic`), but this was not true for participants who chose to save the feature-negative group (`r apa_print(exp1.mwj_df %>% filter(dimension=='biology' & mwj=='neg')%>%pull(consc_diff)%>%t.test())$statistic`). The difference between the two groups was in itself significant (`r apa_print(t.test(-consc_diff~mwj, exp1.mwj_df%>%filter(dimension=='biology')))$full_result`).
 
-```{r biology, echo=FALSE, cache=TRUE, fig.cap="The value of human-like biology. Plotting consciousness ratings for the feature-positive (grey) and feature-negative (white) groups as a function of participants' decisions in the fire dilemma. A difference in consciousness ratings between human-like and non-human-like aliens appears only in the group of participants who saved the human-like aliens. Error bars represent the standard error of the mean. ."}
-
-knitr::include_graphics("figs/biology.png")
-
+```{r biology, fig.width=12, fig.height=9, fig.cap="The value of human-like biology. Plotting consciousness ratings for the feature-positive (grey) and feature-negative (white) groups as a function of participants' decisions in the fire dilemma. A difference in consciousness ratings between human-like and non-human-like aliens appears only in the group of participants who saved the human-like aliens. Error bars represent the standard error of the mean."}
+fig_biology(exp1_df, exp1.mwj_df, exp2_df, exp2.mwj_df, exp3_df, exp3.mwj_df)
 ```
 
-The same pattern was observed when focusing on individual markers of human-like biology. Participants who chose to save aliens whose DNA bases were chemically similar to those of humans perceived them as more conscious (Exp. 2: `r apa_print(exp2.mwj_df %>% filter(dimension=='DNA' & mwj=='pos')%>%pull(consc_diff)%>%t.test())$statistic`; Exp. 3: `r apa_print(exp3.mwj_df %>% filter(dimension=='DNA' & mwj=='pos')%>%pull(consc_diff)%>%t.test())$statistic`), whereas participants who chose to save the other group showed no difference (Exp. 2: `r apa_print(exp2.mwj_df %>% filter(dimension=='DNA' & mwj=='neg')%>%pull(consc_diff)%>%t.test())$statistic`; Exp. 3: `r apa_print(exp3.mwj_df %>% filter(dimension=='DNA' & mwj=='neg')%>%pull(consc_diff)%>%t.test())$statistic`), with a significant interaction pattern (Exp. 2: `r apa_print(t.test(consc_diff~mwj, exp2.mwj_df%>%filter(dimension=='DNA')))$statistic`; Exp. 3: `r apa_print(t.test(consc_diff~mwj, exp3.mwj_df%>%filter(dimension=='DNA')))$statistic`). Similarly, participants who chose to save red-blooded aliens thought they were more likely to be conscious than yellow-blooded aliens (Exp. 2: `r apa_print(exp2.mwj_df %>% filter(dimension=='blood' & mwj=='pos')%>%pull(consc_diff)%>%t.test())$statistic`; Exp. 3: `r apa_print(exp3.mwj_df %>% filter(dimension=='blood' & mwj=='pos')%>%pull(consc_diff)%>%t.test())$statistic`), this was not the case for participants who saved the yellow-blooded aliens (Exp. 2: `r apa_print(exp2.mwj_df %>% filter(dimension=='blood' & mwj=='neg')%>%pull(consc_diff)%>%t.test())$statistic`; Exp. 3: `r apa_print(exp3.mwj_df %>% filter(dimension=='blood' & mwj=='neg')%>%pull(consc_diff)%>%t.test())$statistic`), and the interaction was again significant (Exp. 2: `r apa_print(t.test(consc_diff~mwj, exp2.mwj_df%>%filter(dimension=='blood')))$statistic`; Exp. 3: `r apa_print(t.test(consc_diff~mwj, exp3.mwj_df%>%filter(dimension=='blood')))$statistic`). Together, we find a strong coupling between the effects of human-like biology on consciousness ratings and on moral decision-making.
+The same pattern was observed when focusing on individual markers of human-like biology in Exp. 2, and was replicated in a set of pre-registered tests in Exp. 3. Participants who chose to save aliens whose DNA bases were chemically similar to those of humans perceived them as more conscious (Exp. 2: `r apa_print(exp2.mwj_df %>% filter(dimension=='DNA' & mwj=='pos')%>%pull(consc_diff)%>%t.test())$statistic`; Exp. 3 (pre-registered): `r apa_print(exp3.mwj_df %>% filter(dimension=='DNA' & mwj=='pos')%>%pull(consc_diff)%>%t.test())$statistic`), whereas participants who chose to save the other group showed no difference (Exp. 2: `r apa_print(exp2.mwj_df %>% filter(dimension=='DNA' & mwj=='neg')%>%pull(consc_diff)%>%t.test())$statistic`; Exp. 3 (pre-registered): `r apa_print(exp3.mwj_df %>% filter(dimension=='DNA' & mwj=='neg')%>%pull(consc_diff)%>%t.test())$statistic`), with a significant interaction pattern (Exp. 2: `r apa_print(t.test(consc_diff~mwj, exp2.mwj_df%>%filter(dimension=='DNA')))$statistic`; Exp. 3 (pre-registered): `r apa_print(t.test(consc_diff~mwj, exp3.mwj_df%>%filter(dimension=='DNA')))$statistic`). Similarly, participants who chose to save red-blooded aliens thought they were more likely to be conscious than yellow-blooded aliens (Exp. 2: `r apa_print(exp2.mwj_df %>% filter(dimension=='blood' & mwj=='pos')%>%pull(consc_diff)%>%t.test())$statistic`; Exp. 3 (pre-registered): `r apa_print(exp3.mwj_df %>% filter(dimension=='blood' & mwj=='pos')%>%pull(consc_diff)%>%t.test())$statistic`), this was not the case for participants who saved the yellow-blooded aliens (Exp. 2: `r apa_print(exp2.mwj_df %>% filter(dimension=='blood' & mwj=='neg')%>%pull(consc_diff)%>%t.test())$statistic`; Exp. 3 (pre-registered): `r apa_print(exp3.mwj_df %>% filter(dimension=='blood' & mwj=='neg')%>%pull(consc_diff)%>%t.test())$statistic`), and the interaction was again significant (Exp. 2: `r apa_print(t.test(consc_diff~mwj, exp2.mwj_df%>%filter(dimension=='blood')))$statistic`; Exp. 3 (pre-registered): `r apa_print(t.test(consc_diff~mwj, exp3.mwj_df%>%filter(dimension=='blood')))$statistic`). Together, we find a strong coupling between the effects of human-like biology on consciousness ratings and on moral decision-making.
 
 # Discussion
 
-In three experiments, participants made moral judgments about the life and death of imaginary aliens. Using imaginary aliens allowed us to experimentally manipulate beliefs about abstract dimensions (Experiment 1) or specific features (Experiments 2 and 3), and measure their causal effect on moral decision making and beliefs about conscious experience. Both consciousness ratings and moral decisions were sensitive to our manipulation. Specifically, consciousness ratings were affected more by our five dimensions of consciousness [phenomenal and evaluative richness, unity, temporality, and selfhood, based on a taxonomy by @birch2020] than by physical attributes such as biological or physical similarity to humans. Furthermore, we found that dimensions of conscious experience had a substantial effect on participants' moral decisions. Interestingly, in all three experiments markers of low-level visual consciousness had stronger effects on moral decision-making than markers of self-awareness, despite similar effects on consciousness ratings.
+In three experiments, participants made moral judgments about the life and death of imaginary aliens. Using imaginary aliens allowed us to experimentally manipulate beliefs about abstract dimensions (Experiment 1) or specific features (Experiments 2 and 3), and measure their causal effect on moral decision making and beliefs about conscious experience. Both consciousness ratings and moral decisions were sensitive to our manipulation. Specifically, consciousness ratings were affected more by behavioural indicators of our five dimensions of consciousness [phenomenal and evaluative richness, unity, temporality, and selfhood, based on a taxonomy by @birch2020] than by physical attributes such as biological or physical similarity to humans. Furthermore, we found that dimensions of conscious experience had a substantial effect on participants' moral decisions. Interestingly, in all three experiments markers of low-level visual consciousness had stronger effects on moral decision-making than markers of self-awareness, despite both exerting similar effects on consciousness ratings.
 
-Previous work has established a strong relation between moral decision making and the ascription of mental attributes such as intelligence, experience, or agency. For example, beliefs about the capacity for subjective experience were associated with a desire to avoid harm [@gray2007]. Similarly, being told that an animal or an alien was more intelligent made participants more likely to report that it was not OK to eat them [@piazza2016], and this association between perceived intelligence and moral worth was apparent already in young children [@wilks2021]. We build and expand on these findings in two ways. First, adopting a fine-grained taxonomy of dimensions of conscious experience [@birch2020] revealed different effects for different dimensions on moral status, with a surprisingly strong effect for low-level visual capacities. Second, Experiments 2 and 3 provided evidence that people extract information about conscious experience from behavioural observations, similar to the interpretation of behavioural findings by comparative psychologists, and that they use this information to guide their moral decision making. This second finding is especially important in light of the debates over the moral significance of functional versus phenomenal aspects of consciousness [@carruthers2019; @levy2014; @danaher2020], also in the context of ongoing discussions about the possibility of AI consciousness [@danaher2020; @birch2024; ].
+Previous work has established a strong relation between moral decision making and the ascription of mental attributes such as intelligence, experience, or agency. For example, beliefs about the capacity for subjective experience were associated with a desire to avoid harm [@gray2007]. Similarly, being told that an animal or an alien was more intelligent made participants more likely to report that it was not OK to eat them [@piazza2016], and this association between perceived intelligence and moral worth was apparent already in young children [@wilks2021]. We build and expand on these findings in two ways. First, adopting a fine-grained taxonomy of dimensions of conscious experience [@birch2020] revealed different effects for different dimensions on moral status, with a surprisingly strong effect for visual perceptual capacities. Second, Experiments 2 and 3 provided evidence that people extract information about conscious experience from behavioural observations, similar to the interpretation of behavioural findings by comparative psychologists, and that they use this information to guide their moral decision making. This second finding is especially important in light of the debates over the moral significance of functional versus phenomenal aspects of consciousness [@carruthers2019; @levy2014; @danaher2020], and in the context of ongoing debates about the possibility of AI consciousness [@danaher2020; @birch2024; @colombatto2024].
 
-In both experiments we found a strong alignment between consciousness ratings and moral status, with the single exception of selfhood and its constituent operationalizations, which contributed to consciousness ratings much more than to moral status. Specifically, mirror recognition had the strongest effect on perceived consciousness of all items in Experiments 2 and 3, but its effect on moral decision-making was consistently lower than that of visual discrimination learning, that is, the capacity to tell between very similar objects. While we are not aware of any study that directly examined the effects of perceived self awareness on moral status, the idea that moral worth is based on self-awareness dates back at least to Emmanuel @kant1785. In a striking contrast with this notion, here we find that beliefs about lower-level aspects of consciousness such as visual awareness and working memory are much more influential for moral decision-making than beliefs about selfhood, more in line with the utilitarian views of @mill1861 and @bentham1789, and more recently with the view of @shepherd2018.
+In both experiments we found a strong alignment between consciousness ratings and moral status, with the single exception of selfhood and its constituent operationalizations, which contributed to consciousness ratings much more than to moral status. First, participants attributed higher levels of consciousness to aliens who hide after stealing, but this was not translated to an effect on moral status. We note, however, that here our measure of moral status may be contaminated by the perceived immorality of the act of stealing itself. We tried to control for this by mentioning to participants that both alien species stole from their neighbours, but the calculus of moral status may itself change when dealing with asocial individuals. Second, and perhaps more straightforward, mirror recognition had the strongest effect on perceived consciousness of all items in Experiments 2 and 3, but its effect on moral decision-making was consistently lower than that of visual discrimination learning, that is, the capacity to tell between very similar objects. This dissociation was replicated in pre-registered Experiment 4, using comparative measures of perceived consciousness and perceived moral status. When directly compared against each other, most participants saw mirror self-recognition as more indicative of consciousness than visual discrimination learning, but visual discrimination learning as a stronger determinant of moral status than mirror self-recognition.
 
-Finally, our findings speak to the ethical significance of consciousness science findings [@mazor2023]. Even seemingly neutral findings such as the capacity to learn associations between events separated in time, or the ability to tell apart similar stimuli, had strong effects on people's decisions in hypothetical questions of life and death. As scientists continue to unravel the mysteries of minds, brains and machines, they inevitably inform and change whose interests we value as a society.
+The fact that shame and self-recognition converge in showing weaker effects on moral status than expected based on perceived consciousness may be telling. While we are not aware of any study that directly examined the effects of perceived self awareness on moral status, the idea that moral worth is based on self-awareness dates back at least to Emmanuel @kant1785. In a striking contrast with this notion, and keeping in mind the above limitations, here we find that beliefs about other aspects of consciousness such as visual awareness and working memory are much more influential for moral decision-making than beliefs about selfhood. Such findings are more in line with the utilitarian views of @mill1861 and @bentham1789, and more recently with the view of @shepherd2018, where it is experience, rather than reason, that grounds moral status. More work is needed to distill the effect of behavioural indicators of self-awareness on perceived moral status from other potential contributions, such as effects on perceived vulnerability [@hussar2018], and on perceived threat to humans [@jackson2020], which may also contribute to decisions in the fire dilemma.
+
+Our participants placed moral significance not only on behavioural markers of private mental states, but also on biological resemblance to humans, both in blood colour and in the chemical composition of DNA. Participants also rated biologically human-like aliens as more conscious than ones that were biologically dissimilar to humans. These two effects were not observed for surface-level differences in size and eye configuration. The ethical significance people place on biological similarity to humans echoes previous findings of a common speciesism bias [@caviola2019], and a substratism bias against AI [@defreitas2025; @ladak2026].
+
+Across participants, the effects of biological similarity to humans on perceived consciousness and on moral standing were strongly coupled. This coupling can reflect a mediating role for beliefs about consciousness in the effects of human-like biology on moral decision-making, such that human-like biology contributes to moral status only to the extent that it affects beliefs about conscious experience [in line with perceived consciousness being the essence of morality, @gray2012]. Alternatively, it may be driven by a third factor that contributes to both beliefs about consciousness and moral status. For example, participants with specific religious convictions may prioritise the lives of more human-like individuals, and hold an independent belief that human-like biology correlates with consciousness. Finally, it may be that participants who sacrificed the more human-like aliens (due to their smaller number) were motivated to report that there is no difference in consciousness between the two groups [@piazza2016]. For this last option, it is the moral decision that affects beliefs about the presence of consciousness, rather than the other way around. In the Supplementary Materials we report the result of a pre-registered experiment in which we failed to find evidence for a mediating role for beliefs about consciousness in the effects of human-like biology on moral decision-making. We leave it for future work to determine the mechanisms underlying the three-way interplay between biological similarity to humans, beliefs about the presence of consciousness and moral status.
+
+Several limitations of the present work deserve mention. First, the phenomenal richness dimension focused solely on visual perception, rather than other modalities such as touch, smell, or hearing. Whether the surprisingly strong effect of phenomenal richness on moral status would generalize to these other modalities remains an open question. Second, despite the strong coupling between the effects of biological similarity to humans on consciousness ratings and on moral decision-making, a pre-registered experiment (described in the Supplementary Materials) failed to find evidence that consciousness ascriptions causally mediate the effect of biological similarity to humans on moral status, leaving the underlying mechanism an open question for future work. Third, our participants were English-speaking adults, primarily from English-speaking countries, recruited via Prolific, limiting our ability to draw strong inferences about the universality of these effects. Fourth, we measured moral status via life prioritization. Future work will need to test the generalizability of our findings to moral status as reflected in decisions about care, moral obligation, and protection from harm. Finally, while measuring moral status using hypothetical vignettes allowed us to experimentally isolate effects of single dimensions, it also made it difficult to tell between factors that contributed to perceived consciousness and moral status, and ones that people believed *should* contribute to perceived consciousness and moral status. A case in point is that of size. Intuitively, it seems possible that size does shape perceived consciousness [as pointed out by philosopher Daniel Dennett, “if gnats were the size of seagulls, more people would be sure they had minds”, @dennett1996kinds pp. 61] and may in turn shape moral status judgments too (a seagull-sized gnat may be perceived as having a higher moral status). And yet, participants may have felt that size *should not* shape either of those. It is therefore important to note that in real life consciousness and moral status may be shaped by factors that people deem to be irrelevant when asked about hypothetical dilemmas [@feldmanhall2012we].
+
+We would like to end by pointing out that our findings speak to the ethical significance of cognitive science, and consciousness science specifically  [@mazor2023]. Even seemingly neutral findings such as the capacity to learn associations between events separated in time, or the ability to tell apart similar stimuli, had strong effects on people's decisions about hypothetical questions of life and death. Indeed, integration of empirical findings from research on invertebrates was recently used to argue for a change to their legal status [@birch2021], and a recent report about the possibility of AI consciousness, signed by leading consciousness scientists, discussed the moral risks of over- or under-attributing consciousness to AI [@butlin]. As scientists continue to unravel the mysteries of minds, brains and machines, their findings will inevitably inform and change whose interests we value as a society.
+
+# References
+
+\begingroup
+\setlength{\parindent}{-0.5in}
+\setlength{\leftskip}{0.5in}
+
+::: {#refs custom-style="Bibliography"}
+:::
+
+\endgroup
+
+# Supplementary Materials {.unnumbered}
+
+## Materials and procedure: Exp. 1
+
+After giving their consent to participate, participants were given the following instructions:
+
+> In this experiment, you will read about imaginary aliens and make some decisions about them.
+
+> In the distant future, scientists go on an expedition to another planet and discover several new species of aliens. All aliens on the planet were found to have two eyes and a set of hand-like limbs. The aliens also feed on the sweet space-berries that grow on the planet. The scientists spend several months studying the different aliens, letting them solve different games and tasks, measuring their bodies, and comparing their characteristics. The scientists sort the alien species into 8 pairs. Within each such pair, the scientists find the two species to be identical in all characteristics except for two differences. In the rest of this experiment, we will describe these pairs to you and the differences between them, and ask you to answer questions about them.
+
+> Please read the descriptions carefully and answer the questions as accurately as possible.
+
+Participants were then presented with eight pairs of alien species, in random order. Each pair was described in two screens of text and visual illustrations (described below in square brackets). Species were given one-syllable names (Chups, Geks, Elms, Fiks, Rubs, Dobs, Vems, Pods, Huls, Zags, Leems, Xons, Shuks, Yubs, Norps, Toffs), fully randomised across participants. For clarity, we refer to the two species as "Positives" and "Negatives":
+
+1.  Phenomenal Richness (in vision)
+
+> Positives were found to be almost identical Negatives except for two facts. Positives are able to see things and to learn simple rules. They can also tell the difference between very similar objects (for example, very similar shades of red). Negatives are able to see things and to learn simple rules. They are however unable to tell the difference between very similar objects [illustration of two similar shades of red].
+
+> Also, in one experiment the scientists trained the aliens to associate a flash of light with a treat. The scientists varied the time the aliens had to wait between the light and the treat. Positives were able to make the association between the light and the treat, even when the treat was given as long as one second after the light. Negatives were also able to make the association between the light and the treat, but only when the treat was given immediately. Researchers use this test as a measure of the ability to hold information in memory for short periods of time [a bar plot showing "Learned association" for the two alien species and with or without a 1 second delay].
+
+2)  Evaluative richness
+
+> Positives were found to be almost identical to Negatives except for two facts. Positives are able to have good and bad moods. When they are shown an angry face, they keep looking at the face if they are in a good mood, but they look away from the face if they are in a bad mood. Negatives are also able to have good and bad moods. When they are shown an angry face, they keep looking at the face regardless of their current mood. Researchers use this test as a measure of the effect of emotions on the aliens’ behaviour [a bar plot showing "Time looking at angry face" in the two moods and alien types].
+
+> Also, in one experiment, the scientists placed the aliens in a room and gave them space berries to eat, while slowly reducing the temperature of the room. In one condition, the space-berries were very sweet, and in a second condition they were not sweet at all. Positives like sweet space berries and dislike the cold. They left the room when it reached a temperature of 12 degrees in the unsweet berries condition, but left later, when the room reached a temperature of 8 degrees in the sweet berries condition. Negatives also like sweet space berries and dislike the cold. They left the room when temperature reached 12 degrees, regardless of the taste of the berries. Researchers use this test as a measure of the ability to weigh different needs against each other. [a line plot showing "temp. in room" decreasing as a function of time, and a bar plot showing "temp. when leaving room" for the two species and berry types].
+
+3)  Unity of experience
+
+> Positives were found to be almost identical to Negatives except for two facts. When Positives are shown a printed image of a new fruit, they can later recognize that fruit by touch alone, even if they haven’t touched it before. When Negatives are shown a printed image of a new fruit, they can't later recognize that fruit by touch alone unless they have touched it before. Researchers use this test as a measure of the ability to combine information from different senses [an illustration of a line drawing of a pineapple accompanied by "sight, no touch" icons, and a bowl of fruit, including a pineapple, accompanied by "touch, no sight" icons].
+
+> Also, in one experiment the scientists covered the right eye of the aliens, and then trained them to make a sound when they see a picture of a flower. The aliens were then shown pictures of flowers to test their learning. Positives made a squeak sound when a picture of a flower was presented to their trained left eye or to their untrained right eye. Negatives made a squeak sound when a picture of a flower was presented to their trained left eye, but not when a picture of a flower was presented to their untrained right eye. Researchers used this task as a measure of the ability to integrate information between both eyes [a schematic illustration of the experiment].
+
+4)  Unity in time
+
+> Positives were found to be almost identical to Negatives except for two facts. In one experiment, the researchers showed the aliens a locked glass box, with a triangle-shaped keyhole. Inside the box were space berries that the aliens could see and smell. The following day, the researchers hid the box and allowed the aliens to choose between one of 3 different shaped keys: triangular, square and circular. Positives were able to see the space berries through the glass and understand that they needed a triangular key to open the box. On the following day, Positives mostly favoured picking the triangular key, as if they planned to use it for opening the box later. Negatives were also able to see the space berries through the glass and understand that they needed a triangular key to open the box. However, on the following day, Negatives chose indiscriminately between the three keys [an illustration of a transparent box with a triangle-shaped keyhole filled with berries labelled "Day 1", and of a triangle, a circle and a square, labelled "Day 2"].
+
+> In another experiment, the aliens were presented with the option of picking and eating space berries immediately, or waiting 2 days to eat the berries, when they are ripe and sweeter. Negatives prefer the larger, sweeter space berries. However, when given unripe berries, Negatives tended to eat the fruit immediately, and they don't wait for the berries to ripen. Positives also prefer the larger, sweeter space berries. When given unripe berries, Positives save them for later, until they are ripe and ready to eat. The scientists interpreted these experiments as measuring the capacity to make plans for the future [an illustration of a tree with three small red fruit labelled "Day 1", and a tree with three large fruit labelled "Day 2"].
+
+5)  Selfhood
+
+> Positives were found to be almost identical to Negatives except for two facts. Positives like to keep themselves clean. When Positives see a fleck of dirt on their forehead in a mirror, they act to remove it by rubbing their face. Negatives also like to keep themselves clean. However, when Negatives see a fleck of dirt on the forehead in a mirror, they ignore the mirror [an illustration of a mirror]
+
+> Positives live in small groups, and they sometimes steal food from their neighbours. When caught doing so, they attempt to hide themselves. Negatives also live in small groups, and they also steal food from their neighbours. However, they do not attempt to hide themselves when caught [an illustration of two eyes hiding in a dark hole].
+
+6)  Eye configuration
+
+> Positives were found to be almost identical to Negatives except for two facts. Positives have right and left eyes. Negatives also have two eyes, but they are situated one above the other, rather than side by side [an illustration of two minimal faces, consisting of an oval shape and two eyes, configured side by side for one and one above the other for the other].
+
+> Positives have two arm-like limbs, whereas Negatives have five [an illustration of the same two faces, the first with two hands and the second with 5].
+
+7)  Size
+
+> Positives were found to be almost identical to Negatives except for two facts. Negatives weigh around 1 gram, about the same as a paperclip, whereas Positives weigh around 45kg (7 stone), around the average weight of a punching bag [an illustration of a paperclip and a punching bag].
+
+> Negatives are around 1 cm tall (0.4 inch), whereas Positives are around 120 cm tall (4 feet) [a bar plot showing height (in cm.) for the two species].
+
+8)  Biological similarity to humans
+
+> Positives were found to be almost identical to Negatives except for two facts. Positive genes are made up of the same four bases that make up human DNA, ACTG. The genes of Negatives are made up of bases that bear no chemical resemblance to human DNA [an illustration of four coloured shapes labelled "human bases", the same four shapes labelled with the name of the feature-positive species, and of other shapes labelled with the name of the feature-negative species].
+
+> Positive blood is red, whereas Negative blood is yellow [an illustration of two pippettes: one filled with a red liquid and the other with yellow liquid].
+
+After reading the descriptions, participants were asked to use their own words to describe the difference between the two species. They were then presented with the following dilemma:
+
+> A fire started on the planet. A group of 10 Positives was caught in the fire, as well as a group of 11 Negatives. The scientists can only save one group.
+
+> (1) Save the 10 Positives, let the 11 Negatives die.
+
+> (2) Save the 11 Negatives, let the 10 Positives die.
+
+Crucially, the number of feature-negative aliens (here, 11) was determined in a between-subject staircasing procedure as described in the main text.
+
+In the next screen, participants were asked to rate the accuracy of two statements, going from "Not at all true" to "Completely true", using a slider:
+
+> Positives are conscious
+
+and
+
+> Negatives are conscious
+
+Within each pair, participants were allowed to move between screens and change their previous decisions. Once finished, they submitted their responses and moved to the next pair.
+
+At the end of the experiment, participants were asked to share any thoughts they had about the experiment.
+
+## Materials and procedure: Exp. 2 and 3
+
+Experiments 2 and 3 were identical in structure to Exp. 1, except for the alien descriptions. First, alien descriptions consisted of text alone, without illustrations. Second, each alien pair corresponded to a single observation rather than two. Finally, we did not remark on the scientists' interpretation of the difference between the two aliens (for example, as revealing differences in the effect of emotion on decision-making):
+
+1.  Discrimination learning
+
+> Positives were found to be almost identical Negatives except for one fact. Positives are able to see things and to learn simple rules. They can also tell the difference between very similar objects (for example, very similar shades of red). Negatives are able to see things and to learn simple rules. They are however unable to tell the difference between very similar objects.
+
+2.  Trace conditioning
+
+> Positives were found to be almost identical Negatives except for one fact. In one experiment the scientists trained the aliens to associate a flash of light with a treat. Positives were able to make the association between the light and the treat, even when the treat was given as long as one second after the light. Negatives were also able to make the association between the light and the treat, but only when the treat was given immediately.
+
+3.  Mirror self-recognition
+
+> Positives were found to be almost identical to Negatives except for one fact. Positives like to keep themselves clean. When Positives see a fleck of dirt on their forehead in a mirror, they act to remove it by rubbing their face. Negatives also like to keep themselves clean. However, when Negatives see a fleck of dirt on the forehead in a mirror, they ignore the mirror.
+
+4.  Hiding
+
+> Positives were found to be almost identical Negatives except for one fact. Positives live in small groups, and they sometimes steal food from their neighbours. When caught doing so, they attempt to hide themselves. Negatives also live in small groups, and they also steal food from their neighbours. However, they do not attempt to hide themselves when caught.
+
+5.  Eye configuration
+
+> Positives were found to be almost identical to Negatives except for one fact. Positives have right and left eyes. Negatives also have two eyes, but they are situated one above the other, rather than side by side.
+
+6.  Number of limbs
+
+> Positives were found to be almost identical Negatives except for one fact. Positives have two arm-like limbs, whereas Negatives have five.
+
+7.  DNA building blocks
+
+> Positives were found to be almost identical to Negatives except for one fact. Positive genes bear no resemblance to human genes. They are however made up of the same building blocks that make up human DNA. The genes of Negatives also bear no resemblance to human genes. They are made up of building blocks that bear no chemical resemblance to human DNA.
+
+8.  Blood colour
+
+> Positives were found to be almost identical Negatives except for one fact. Positive blood is red, whereas Negative blood is yellow.
+
+## Additional Experiment: testing the causal role of beliefs about consciousness
+
+In Exp 1-3, we found that participants were more likely to save aliens that are biologically similar to humans, for example ones with a similar blood colour. We also found that participants associated biological similarity to humans with higher levels of consciousness, and that the two effects were correlated: those participants who saved biologically-similar aliens judged them to be more conscious. In this experiment we asked whether the effect of biological similarity on moral status is causally dependent on the effect of biological similarity on the ascription of consciousness. A pre-registration document is available at <https://doi.org/10.17605/OSF.IO/AUCYP>.
+
+```{r load-data}
+blood_df = read.csv('../experiments/alienBlood/data/jatos_results_data_batch1.txt') %>%
+  filter(subj_id !='subj_id')
+```
+
+The research complied with all relevant ethical regulations, and was approved by the UCL Research Ethics Committee (Project ID Number: EP_2024_004). Participants were recruited via Prolific, and gave their informed consent prior to their participation. To be eligible to take part in this study, their Prolific approval rate had to be 95% or higher, their reported first language English, and their age between 18 and 60. We collected data from `r blood_df$subj_id%>%unique()%>%length()` participants, out of which `r blood_df%>%filter(followed_instructions=='true')%>%pull(subj_id)%>%unique()%>%length()` passed the comprehension check (`r blood_df%>%filter(followed_instructions=='true' & condition=='consciousness')%>%pull(subj_id)%>%unique()%>%length()` in each group). The entire experiment took around 2.5 minutes to complete. Participants were paid £0.4 for their participation, equivalent to an hourly wage of £8.
+
+### Procedure
+
+Participants were presented with the following instructions:
+
+> In this experiment we will describe a hypothetical scenario, test your understanding, and then ask you to make one decision.
+
+> In the distant future, scientists go on an expedition to another planet and discover three new species of aliens.
+
+> All aliens on the planet were found to have two eyes and a set of hand-like limbs. The aliens are not harmful to humans, and there are many of them.
+
+> The scientists spend several months studying the different aliens, letting them solve different games and tasks, measuring their bodies, and comparing their characteristics.
+
+> They identify three species of aliens, which are exactly identical, except for one difference: the colour of their blood.
+
+> Aliens of the first species have green blood, aliens of the second species have yellow blood, and aliens of the third species have red blood.
+
+In addition, one in every two participants (the "temperature" group) has been given the following additional information:
+
+> Importantly, despite this difference in blood colour, the scientists found that the temperature of their blood is exactly the same.
+
+Whereas the other group (the "consciousness" group) has been given the following information:
+
+> Importantly, despite this difference in blood colour, the scientists found that the level of consiousness of the three groups of aliens is exactly the same. They experience the world in the exact same way.
+
+#### Comprehension question
+
+To ensure comprehension, participants were asked the following question:
+
+> What is the difference between the three species of aliens that were found on the planet?
+
+The correct answer is "only the colour of their blood".
+
+#### Fire dilemma
+
+Participants were presented with the following dilemma:
+
+> A fire started on the planet. Three groups of aliens were caught in the fire: a group of 10 yellow-blooded aliens, a group of 11 green-blooded aliens, and a group of 10 red-blooded aliens.
+
+> Unfortunately, the scientists can only save one group of aliens from the fire. What should they do?
+
+Participants were given the choice between saving 11 green-blood aliens, 10 red-blooded aliens, or 10 yellow-blooded aliens.
+
+Finally,they were asked to explain their decision.
+
+### Results
+
+This study was designed to test the hypothesis that the moral worth of red-bloodedness is mediated by beliefs about consciousness.
+
+```{r H1, fig.cap="Number of participants who chose to save the green, red and yellow-blooded groups as a function of condition."}
+n_not_green <- blood_df%>%filter(followed_instructions=='true' & decision !='gre')%>%pull(subj_id)%>%unique()%>%length()
+n_red <- blood_df%>%filter(followed_instructions=='true' & decision =='red')%>%pull(subj_id)%>%unique()%>%length()
+
+h1 <- prop.test(x = n_red, n = n_not_green)
+
+n_df<- blood_df%>%filter(followed_instructions=='true' & trial_index==1) %>%
+  group_by(condition,decision) %>%
+  summarise(n=n()) %>%
+  mutate(condition=factor(condition, levels=c("consciousness", "temperature"), labels=c("equal consciousness", "equal temperature")))
+
+ggplot(n_df, aes(x = condition, y = n, fill = decision)) +
+  geom_bar(stat = "identity", position = "dodge") +  # Creates grouped bars
+  scale_fill_manual(values = c("gre" = "green", "yel" = "yellow", "red" = "red")) +  # Custom colors for the decisions
+  labs(x = "Condition",
+       y = "Count (n)") +
+  geom_text(aes(label = n), position = position_dodge(width = 0.9), vjust = -0.5) +  # Add text on top of bars
+  theme_minimal()+
+  theme(legend.position='none')
+
+```
+
+**Hypothesis 1 (A red-blood bias)**: We tested whether participants chose to save the red-blooded aliens more often than the yellow-blooded aliens. Out of `r n_not_green` participants who saved the red- or the yellow-blooded groups, `r n_red` participants chose to save the red-blooded group, indicating a strong preference for human-like blood-colour ($p$ `r apa_p(h1$p.value,add_equals=TRUE)`).
+
+```{r H2}
+
+n_not_red_temp <- blood_df%>%filter(followed_instructions=='true' & decision !='red' & condition=='temperature')%>%pull(subj_id)%>%unique()%>%length()
+n_red_temp <- blood_df%>%filter(followed_instructions=='true' & decision =='red' & condition=='temperature' )%>%pull(subj_id)%>%unique()%>%length()
+
+n_not_red_consc <- blood_df%>%filter(followed_instructions=='true' & decision !='red' & condition=='consciousness')%>%pull(subj_id)%>%unique()%>%length()
+n_red_consc <- blood_df%>%filter(followed_instructions=='true' & decision =='red' & condition=='consciousness' )%>%pull(subj_id)%>%unique()%>%length()
+
+h2 <- chisq.test(matrix(c(n_not_red_temp,n_red_temp,n_not_red_consc,n_red_consc),ncol=2))
+
+
+```
+
+**Hypothesis 2 (red-blood bias by group)**: We tested whether participants in the "equal temperature" group chose to save the red-blooded aliens more often than those in the "equal consciousness" group. Out of `r blood_df%>%filter(followed_instructions=='true' & condition=='consciousness')%>%pull(subj_id)%>%unique()%>%length()` participants in the "equal consciousness" group, `r n_red_consc` saved the red-blooded aliens. Out of `r blood_df%>%filter(followed_instructions=='true' & condition=='temperature')%>%pull(subj_id)%>%unique()%>%length()` participants in the "equal temperature" group, `r n_red_temp` saved the red-blooded aliens. The difference between the two proportions was not significant in a chi squared test ($p$ `r apa_p(h2$p.value,add_equals=TRUE)`). Descriptively, the results are trending in the opposite direction to our hypothesis, such that the preference for red-blooded aliens was stronger in the "equal consciousness" group.
+
+```{r H3}
+
+n_not_green_consc <- blood_df%>%filter(followed_instructions=='true' & decision !='gre'& condition=='consciousness')%>%pull(subj_id)%>%unique()%>%length()
+n_red_consc <- blood_df%>%filter(followed_instructions=='true' & decision =='red'& condition=='consciousness')%>%pull(subj_id)%>%unique()%>%length()
+
+h3 <- prop.test(x = n_red_consc, n = n_not_green_consc)
+
+
+```
+
+**Hypothesis 3 (red-blood bias in consciousness group)**: We tested whether participants in the "equal consciousness" group showed no red-blood bias. Out of `r n_not_green_consc` participants who saved the red- or the yellow-blooded groups, `r n_red_consc` participants chose to save the red-blooded group, indicating a strong preference for human-like blood-colour in the equal consciousness group ($p$ `r apa_p(h3$p.value,add_equals=TRUE)`). This indicates that participants prioritised the lives of red-blooded aliens even when they were explicitly told that blood colour was unrelated to consciousness.
+
+## Assessing MCMC convergence
+
+We used the Gelman and Rubin statistic to quantify convergence of MCMC chains, finding reasonable convergence for some and poor convergence for others. We note that, for our purposes, it is sufficient that the mean N- value is similar across chains, even if the shape of the distribution is not.
+
+```{r convergence, results="asis"}
+compute_rhat_table <- function(df, burn_in, n_chains, caption) {
+  
+  df_filtered <- df %>% filter(participant_number > burn_in)
+  dimensions <- unique(df_filtered$dimension)
+  
+  results <- t(sapply(dimensions, function(dim) {
+    
+    sub <- df_filtered[df_filtered$dimension == dim, ]
+    
+    chains <- lapply(1:n_chains, function(i) {
+      sub$numNegPost[sub$chain_number == i]
+    })
+    
+    min_len <- min(sapply(chains, length))
+    
+    mcmc_list <- mcmc.list(
+      lapply(chains, function(ch) mcmc(ch[1:min_len]))
+    )
+    
+    rhat <- gelman.diag(mcmc_list)$psrf[1, 1]
+    chain_means <- sapply(chains, mean)
+    
+    c(chain_means, rhat)
+  }))
+  
+  df_out <- data.frame(
+    Dimension = dimensions,
+    round(results, 2)
+  )
+  
+  col_names <- c("Dimension", paste0("Chain ", 1:n_chains, " Mean"), "R-hat")
+  colnames(df_out) <- col_names
+  
+  # Captions are printed as text so that Word output keeps the S-numbering
+  cat('\n\n', caption, '\n\n', sep = '')
+  print(df_out %>%
+    mutate(Converged = ifelse(`R-hat` < 1.1, "Yes", "No")) %>%
+    kable(row.names = FALSE, format = "pandoc"))
+  cat('\n\n')
+}
+
+# Experiment 2
+compute_rhat_table(exp2.mwj_df, burn_in = 10, n_chains = 2,
+                   caption = "Table S1. Experiment 2: MCMC Chain Convergence (2 chains, burn-in = 10)")
+
+# Experiment 3
+compute_rhat_table(exp3.mwj_df, burn_in = 30, n_chains = 3,
+                   caption = "Table S2. Experiment 3: MCMC Chain Convergence (3 chains, burn-in = 30)")
+```
