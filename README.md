@@ -27,6 +27,7 @@ Requirements: R (≥ 4.3) with `papaja`, `tidyverse`, `ggrepel`, `LaplacesDemon`
 | `docs/dimensions.Rmd` | The manuscript (papaja/R Markdown), including the Supplementary Materials |
 | `docs/dimensions.docx` | Rendered manuscript |
 | `docs/references.bib` | Bibliography |
+| `docs/exp4_explanations.docx` | Exp. 4 participants' explanations of their decisions, by condition (made by `Rscript analysis/exp4_explanations.R`) |
 | `analysis/` | Preprocessing and figure code |
 | `experiments/Exp1`–`Exp3` | Raw data (`data/jatos_results_chain*.txt`), processed data (`data/all_data.csv`), JATOS study packages (`*.jzip`) and alien descriptions/stimuli |
 | `experiments/Exp4` | Mirror self-recognition vs. perceptual discrimination (pre-registered): trial data (`FullData.csv`) and minimal demographics (`demographics.csv`: age, nationality) |
