@@ -179,7 +179,8 @@ exp1_chains <- function(exp1.mwj_df, exp1.end_of_chain, two_sided_null) {
 
 fig_exp1 <- function(exp1.mwj_df, exp1.end_of_chain, exp1.relation_df, two_sided_null) {
   scatter <- relation_scatter(exp1.relation_df, exp1_dims, exp1_labels_short,
-                              exp1_colors, 'self', 20)
+                              exp1_colors, 'self', 20) +
+    theme(aspect.ratio = 1)   # square panel C
   # note: in R, `|` binds more loosely than `+`, hence the explicit grouping
   c_col <- plot_spacer() / scatter / plot_spacer() + plot_layout(heights = c(0.4, 4, 0.4))
   bottom <- (exp1_chains(exp1.mwj_df, exp1.end_of_chain, two_sided_null) | c_col) +
